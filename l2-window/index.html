@@ -1928,8 +1928,7 @@
   </script>
   <script>
     (function () {
-      if (location.hostname !== 'mengerwen.github.io' || navigator.globalPrivacyControl === true ||
-          navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+      if (location.hostname !== 'mengerwen.github.io') return;
       var endpoint = 'https://mw-site-ping.mengerwenjie.workers.dev/e';
       function send(k, p, r) {
         var payload = JSON.stringify({ k: k, p: p, r: r });
