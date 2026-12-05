@@ -181,7 +181,7 @@
     }
     ::view-transition-old(root),
     ::view-transition-new(root) {
-      animation-duration: 180ms;
+      animation-duration: 200ms;
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.is-theme-vt::view-transition-old(root) {
@@ -199,6 +199,7 @@
     html.is-theme-switching,
     html.is-theme-switching body,
     html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .l2-specimen,
     html.is-theme-switching .summary-invite,
     html.is-theme-switching .paper-actions,
     html.is-theme-switching .cli-wrap,
@@ -291,7 +292,7 @@
       --pad: 1.25rem;
       max-width: calc(64rem + 2 * var(--pad));
       margin: 0 auto;
-      padding: 2rem var(--pad) 4rem;
+      padding: 1.5rem var(--pad) 3.75rem;
     }
 
     .case-nav {
@@ -299,28 +300,29 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 1rem;
-      padding-bottom: 1.5rem;
+      padding-bottom: 0.78rem;
       border-bottom: 1px solid var(--rule);
       font: 400 0.9375rem/1.4 var(--sans);
     }
 
     .case-header {
-      padding: 2.25rem 0 2rem;
+      padding: 1.1rem 0 1.05rem;
       max-width: 64ch;
     }
 
     .case-header h1 {
-      font-size: clamp(1.85rem, 3.2vw, 2.35rem);
-      line-height: 1.15;
+      font-size: clamp(1.85rem, 3.2vw, 2.25rem);
+      line-height: 1.14;
       letter-spacing: -0.015em;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.55rem;
     }
 
     .case-meta {
-      margin: 0 0 0.9rem;
+      margin: 0 0 0.55rem;
       font: 400 0.90625rem/1.45 var(--sans);
       color: var(--ink-2);
     }
+    .case-header > p:last-child { margin-bottom: 0; }
 
     /* ---------------- Interactive 09:30–09:35 Instrument ---------------- */
     .replay { margin: 0 0 3.25rem; }
@@ -331,7 +333,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem 1.25rem;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.5rem;
     }
 
     .replay-heading h2 {
@@ -373,7 +375,7 @@
       }
     }
 
-    .controls { padding: 0.95rem 1.2rem 0.85rem; }
+    .controls { padding: 0.72rem 1.2rem 0.65rem; }
 
     .controls-top {
       display: flex;
@@ -416,6 +418,9 @@
       justify-content: center;
       gap: 0.38em;
       min-width: 4.85rem;
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
     }
     .play-ico {
       width: 0.72em;
@@ -426,8 +431,10 @@
     .next-btn { color: var(--ink-2); }
 
     .ctrl-btn:hover { background: var(--surface-subtle); border-color: var(--ink); color: var(--ink); }
+    .play-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); opacity: 0.88; }
     .ctrl-btn:active:not(:disabled) { transform: scale(0.97); }
-    .play-btn[aria-pressed="true"],
+    .play-btn[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+    .play-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--surface-subtle); color: var(--ink); opacity: 1; }
     .speed-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
     .ctrl-btn:disabled { cursor: default; opacity: 0.55; }
 
@@ -485,11 +492,11 @@
     .scrubber:disabled { cursor: default; opacity: 1; }
     .scrubber::-webkit-slider-runnable-track {
       height: 3px;
-      background: linear-gradient(to right, var(--ink) 0%, var(--ink) var(--progress), var(--control-border) var(--progress), var(--control-border) 100%);
+      background: linear-gradient(to right, var(--ink) 0%, var(--ink) var(--progress), var(--rule-strong) var(--progress), var(--rule-strong) 100%);
     }
     .scrubber::-moz-range-track {
       height: 3px;
-      background: var(--control-border);
+      background: var(--rule-strong);
     }
     .scrubber::-moz-range-progress {
       height: 3px;
@@ -540,33 +547,33 @@
     }
 
     .landmarks {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 5px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
-    @media (max-width: 51.99em) {
-      .landmark[data-second="300"] {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        align-items: baseline;
-        justify-content: space-between;
-        min-height: 38px;
-      }
-    }
+    .landmarks::-webkit-scrollbar { display: none; }
 
     .landmark {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       justify-content: flex-start;
+      flex: 0 0 auto;
       gap: 2px;
-      min-width: 0;
+      min-width: 5.5rem;
       min-height: 44px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       border: 1px solid var(--rule);
       background: transparent;
       color: inherit;
       text-align: left;
+      white-space: nowrap;
+      scroll-snap-align: start;
       font: 400 0.8125rem/1.22 var(--sans);
       cursor: pointer;
       transition: background-color var(--t), border-color var(--t);
@@ -596,14 +603,17 @@
       .landmarks {
         display: block;
         position: relative;
-        height: 48px;
+        overflow: visible;
+        height: 46px;
         margin-inline: 9px;
+        padding-bottom: 0;
       }
       .landmark {
         position: absolute;
         top: 0;
         left: var(--mark);
         transform: translateX(-50%);
+        min-width: 0;
         border: 0;
         border-top: 2px solid transparent;
         align-items: center;
@@ -633,7 +643,7 @@
       border-top: 1px solid var(--rule);
     }
 
-    .panel { min-width: 0; padding: 1rem 1.2rem 0.85rem; }
+    .panel { min-width: 0; padding: 0.88rem 1.2rem 0.75rem; }
     .panel + .panel { border-left: 1px solid var(--rule); }
 
     .panel-head {
@@ -682,7 +692,7 @@
     .book thead th:last-child { text-align: left; }
 
     .book tbody td, .book tbody th {
-      height: 39px;
+      height: 34px;
       padding: 0 4px;
       border-bottom: 1px solid var(--rule);
       font-family: var(--condensed);
@@ -730,7 +740,7 @@
     .tape thead th:first-child, .tape thead th:nth-child(2) { text-align: left; }
 
     .tape tbody td {
-      height: 28px;
+      height: 26px;
       padding: 4px;
       border-top: 1px solid transparent;
       border-bottom: 1px solid transparent;
@@ -842,11 +852,11 @@
     .panel-foot strong { color: var(--ink); font-weight: 500; }
 
     .observation {
-      padding: 0.85rem 1.2rem;
+      padding: 0.75rem 1.2rem;
       border-top: 1px solid var(--rule);
       font-size: 0.875rem;
       line-height: 1.48;
-      min-height: 5.85rem;
+      min-height: 5.45rem;
     }
 
     .observation p { margin: 0; max-width: 66ch; }
@@ -948,7 +958,7 @@
     }
 
     @media (min-width: 64em) {
-      .case-page { --pad: 2rem; --note-w: 16.5rem; padding-top: 2.5rem; }
+      .case-page { --pad: 2rem; --note-w: 16.5rem; padding-top: 1.15rem; }
 
       .case-ledger::before {
         content: "";
@@ -1464,8 +1474,10 @@
       var observationP = document.querySelector('.observation p');
       var momentTitle = document.getElementById('moment-title');
       var momentDetail = document.getElementById('moment-detail');
+      var landmarksWrap = document.querySelector('.landmarks');
       var landmarks = [].slice.call(document.querySelectorAll('.landmark'));
       var landmarkSeconds = landmarks.map(function (b) { return Number(b.dataset.second); });
+      var wideControls = window.matchMedia('(min-width: 52em)');
 
       var bookRows = [].slice.call(bookBody.querySelectorAll('tr')).map(function (tr) {
         var cells = tr.children;
@@ -1618,7 +1630,12 @@
         range.setAttribute('aria-valuetext', timestamp);
         clock.textContent = timestamp;
         landmarks.forEach(function (btn) {
-          btn.setAttribute('aria-pressed', String(Number(btn.dataset.second) === selected));
+          var active = Number(btn.dataset.second) === selected;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active && landmarksWrap && !wideControls.matches) {
+            var left = btn.offsetLeft - Math.max(0, (landmarksWrap.clientWidth - btn.offsetWidth) / 2);
+            landmarksWrap.scrollTo({ left: Math.max(0, left), behavior: reduced.matches ? 'auto' : 'smooth' });
+          }
         });
         renderBook(snapshot, lastSnapshot);
         lastSnapshot = snapshot;
@@ -1720,6 +1737,24 @@
         btn.disabled = false;
       });
       range.disabled = false;
+
+      function readTimeParam() {
+        var m = /(?:^#|[?&])t=(\d{1,3})\b/.exec(window.location.hash || window.location.search || '');
+        if (!m) return null;
+        var v = Number(m[1]);
+        return isNaN(v) ? null : Math.max(0, Math.min(300, v));
+      }
+      var initSec = readTimeParam();
+      if (initSec !== null && initSec !== 0) {
+        render(initSec);
+      }
+      window.addEventListener('hashchange', function () {
+        var nextSec = readTimeParam();
+        if (nextSec !== null && nextSec !== currentSecond) {
+          stopPlayback();
+          render(nextSec);
+        }
+      });
 
       if (instrument) {
         instrument.addEventListener('keydown', function (e) {

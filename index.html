@@ -198,7 +198,7 @@
     }
     ::view-transition-old(root),
     ::view-transition-new(root) {
-      animation-duration: 180ms;
+      animation-duration: 200ms;
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.is-theme-vt::view-transition-old(root) {
@@ -216,6 +216,7 @@
     html.is-theme-switching,
     html.is-theme-switching body,
     html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .l2-specimen,
     html.is-theme-switching .summary-invite,
     html.is-theme-switching .paper-actions,
     html.is-theme-switching .cli-wrap,
@@ -393,45 +394,60 @@
     .email-item {
       display: inline-flex;
       align-items: baseline;
-      gap: 0.38rem;
+      gap: 0.42rem;
     }
     .inline-copy {
       position: relative;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.24rem;
-      min-width: 3.55rem;
-      padding: 0.16rem 0.38rem;
-      border: 1px solid var(--rule);
+      justify-content: flex-start;
+      gap: 0.22rem;
+      min-width: 3.45rem;
+      padding: 0;
+      border: 0;
       background: transparent;
       color: var(--ink-2);
-      font: 400 0.75rem/1.15 var(--sans);
+      font: 400 0.8125rem/1.4 var(--sans);
       cursor: pointer;
-      vertical-align: 0.04em;
-      transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+      transition: color var(--t-fast), opacity var(--t-fast);
     }
     .inline-copy::after {
       content: "";
       position: absolute;
-      inset: -0.55rem -0.25rem;
+      inset: -0.55rem -0.35rem;
+    }
+    .inline-copy__label {
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--control-border);
+      transition: text-decoration-color var(--t-fast);
     }
     .inline-copy:hover {
       color: var(--ink);
-      border-color: var(--control-border);
-      background: var(--surface-elevated);
     }
-    .inline-copy:active { transform: scale(0.97); }
+    .inline-copy:hover .inline-copy__label {
+      text-decoration-color: currentColor;
+    }
+    .inline-copy:active { opacity: 0.72; }
     .inline-copy.is-copied {
       color: var(--ink);
-      border-color: var(--ink);
-      background: var(--surface-subtle);
+    }
+    .inline-copy.is-copied .inline-copy__ico {
+      color: var(--proof);
+    }
+    .inline-copy.is-copied .inline-copy__label {
+      text-decoration-style: solid;
+      text-decoration-color: currentColor;
     }
     .inline-copy[hidden] { display: none; }
     .inline-copy__ico {
-      width: 0.85em;
-      height: 0.85em;
+      width: 0.88em;
+      height: 0.88em;
       flex: none;
+      position: relative;
+      top: 0.04em;
     }
     .footer-top { display: list-item; }
     .jump-nav {
@@ -452,6 +468,14 @@
     }
     .jump-nav ul::-webkit-scrollbar { display: none; }
     .jump-nav li { flex: none; }
+    .jump-nav__deep { display: none; }
+    @media (min-width: 40em) {
+      .jump-nav__deep { display: list-item; }
+    }
+    .jump-nav__sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
     .jump-nav a {
       text-decoration-color: transparent;
       white-space: nowrap;
@@ -501,69 +525,79 @@
       text-decoration-color: var(--proof);
     }
 
-    .exhibit-invite {
-      margin: 0.72rem 0 0.55rem;
-      padding: 0.82rem 1rem;
+    .l2-specimen {
+      margin: 0.72rem 0 0.58rem;
+      padding: 0.82rem 1rem 0.68rem;
       background: var(--surface-elevated);
       border: 1px solid var(--control-border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 1.25rem;
+      display: block;
       font-family: var(--sans);
       text-decoration: none;
       transition: border-color var(--t), background-color var(--t);
     }
-    .exhibit-invite:hover,
-    .exhibit-invite:focus-visible {
+    .l2-specimen:hover,
+    .l2-specimen:focus-visible {
       border-color: var(--ink);
     }
-    .exhibit-invite:active {
+    .l2-specimen:active {
       background: var(--surface-subtle);
     }
-    .exhibit-invite__lead {
+    .l2-specimen__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
+    .l2-specimen__lead {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.8rem;
+      min-width: 0;
     }
-    .exhibit-glyph {
-      width: 22px;
-      height: 16px;
+    .spec-book {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      column-gap: 4px;
+      row-gap: 3px;
+      width: 86px;
       flex: none;
+      padding: 2px 0;
+    }
+    .spec-book__axis {
+      grid-column: 2;
+      grid-row: 1 / 5;
+      align-self: stretch;
+      background: var(--rule-strong);
+    }
+    .spec-bar {
       display: block;
+      height: 3.5px;
+      background: var(--control-border);
+      transform: scaleX(var(--r, 0.5));
+      transition: transform 130ms var(--ease-out), background-color var(--t-fast);
     }
-    .exhibit-glyph .g-axis { stroke: var(--rule-strong); stroke-width: 1; }
-    .exhibit-glyph .g-bar {
-      fill: var(--control-border);
-      transform-box: view-box;
-      transition: transform 150ms var(--ease-out);
+    .spec-bar--bid {
+      grid-column: 1;
+      transform-origin: right center;
     }
-    .exhibit-glyph .g-bar--bid { transform-origin: 9.5px center; }
-    .exhibit-glyph .g-bar--ask { transform-origin: 12.5px center; }
-    .exhibit-glyph .g-bar--ask1 { fill: var(--proof); }
-    .exhibit-glyph .g-bar--bid1 { fill: var(--ink); }
-    .exhibit-invite:hover .exhibit-glyph .g-bar,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar {
-      transition-duration: 240ms;
+    .spec-bar--ask {
+      grid-column: 3;
+      transform-origin: left center;
     }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--b1,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b1 { transform: scaleX(1.16); transition-delay: 0ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--b2,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b2 { transform: scaleX(0.84); transition-delay: 20ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--b3,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b3 { transform: scaleX(0.88); transition-delay: 40ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--b4,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b4 { transform: scaleX(1.14); transition-delay: 60ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--a1,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a1 { transform: scaleX(1.28); transition-delay: 0ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--a2,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a2 { transform: scaleX(0.82); transition-delay: 20ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--a3,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a3 { transform: scaleX(1.18); transition-delay: 40ms; }
-    .exhibit-invite:hover .exhibit-glyph .g-bar--a4,
-    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a4 { transform: scaleX(0.86); transition-delay: 60ms; }
+    .spec-bar--b1 { background: var(--ink); }
+    .spec-bar--a1 { background: var(--proof); }
+    .l2-specimen__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      min-width: 0;
+    }
     .exhibit-invite__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34em;
       font-size: 0.9375rem;
       font-weight: 500;
       color: var(--ink);
@@ -573,20 +607,134 @@
       text-underline-offset: 0.2em;
       transition: color var(--t-fast);
     }
-    .exhibit-invite:hover .exhibit-invite__cta,
-    .exhibit-invite:focus-visible .exhibit-invite__cta { color: var(--proof); }
-    .exhibit-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .cta-arrow {
+      width: 0.88em;
+      height: 0.88em;
+      flex: none;
+      color: var(--ink-2);
+      transition: transform var(--t-fast), color var(--t-fast);
+    }
+    .l2-specimen:hover .exhibit-invite__cta,
+    .l2-specimen:focus-visible .exhibit-invite__cta { color: var(--proof); }
+    .l2-specimen:hover .cta-arrow,
+    .l2-specimen:focus-visible .cta-arrow {
+      transform: translateX(2.5px);
+      color: var(--proof);
+    }
+    .l2-specimen__sub {
+      font-size: 0.78125rem;
+      line-height: 1.35;
+      color: var(--ink-2);
+    }
+    .l2-specimen__readout {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.1rem;
+      font-size: 0.78125rem;
+      line-height: 1.35;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (min-width: 36em) {
+      .l2-specimen__readout {
+        align-items: flex-end;
+        text-align: right;
+      }
+    }
+    .l2-specimen__readout-main {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.38rem;
+    }
+    .spec-time {
+      font-family: var(--mono);
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .spec-sep { color: var(--rule-strong); }
+    .spec-event { color: var(--ink); font-weight: 500; }
+    .spec-imb { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
+    .l2-specimen.is-landmark .spec-event { color: var(--proof); }
+    .spec-ruler {
+      margin-top: 0.62rem;
+      padding-top: 0.48rem;
+      border-top: 1px solid var(--rule);
+    }
+    .spec-track {
+      position: relative;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .spec-track__rail {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: var(--rule);
+    }
+    .spec-track__fill {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: left center;
+      transform: scaleX(var(--p, 0.46));
+      transition: transform 110ms var(--ease-out);
+    }
+    .spec-tick-mark {
+      position: absolute;
+      top: 50%;
+      left: var(--m);
+      width: 1px;
+      height: 7px;
+      background: var(--control-border);
+      transform: translate(-0.5px, -50%);
+      transition: background-color var(--t-fast), height var(--t-fast);
+    }
+    .spec-tick-mark.is-on {
+      background: var(--proof);
+      height: 9px;
+    }
+    .spec-head {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--p, 0.46) * 100%);
+      width: 2px;
+      height: 11px;
+      background: var(--ink);
+      transform: translate(-1px, -50%);
+      transition: left 110ms var(--ease-out), background-color var(--t-fast);
+    }
+    .l2-specimen.is-landmark .spec-head {
+      background: var(--proof);
+    }
+    .spec-labels {
+      margin-top: 0.28rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font: 400 0.71875rem/1.3 var(--mono);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .spec-labels span { transition: color var(--t-fast); }
+    .spec-labels span.is-on { color: var(--ink); font-weight: 500; }
+    .spec-labels__minor { display: none; }
+    @media (min-width: 34em) {
+      .spec-labels__minor { display: inline; }
+    }
 
     .summary-invite {
       margin: 0.6rem 0 0.5rem;
-      padding: 0.68rem 0.95rem;
+      padding: 0.72rem 0.95rem;
       background: var(--surface-elevated);
       border: 1px solid var(--rule);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.35rem 1rem;
+      gap: 0.45rem 1rem;
       font-family: var(--sans);
       text-decoration: none;
       transition: border-color var(--t), background-color var(--t);
@@ -601,27 +749,63 @@
     .summary-invite__lead {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.75rem;
     }
     .summary-glyph {
-      width: 22px;
-      height: 16px;
+      width: 44px;
+      height: 22px;
       flex: none;
       display: block;
+      overflow: visible;
     }
     .summary-glyph .s-axis { stroke: var(--rule-strong); stroke-width: 1; }
-    .summary-glyph .s-curve { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .summary-glyph .s-curve {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 0;
+    }
+    .summary-invite:hover .summary-glyph .s-curve,
+    .summary-invite:focus-visible .summary-glyph .s-curve {
+      animation: summary-draw 420ms var(--ease-out-expo);
+    }
+    @keyframes summary-draw {
+      from { stroke-dashoffset: 56; }
+      to { stroke-dashoffset: 0; }
+    }
+    .summary-glyph .s-node { fill: var(--surface-elevated); stroke: var(--ink); stroke-width: 1.25; }
+    .summary-glyph .s-peak-ring {
+      fill: none;
+      stroke: var(--proof);
+      stroke-width: 1;
+      opacity: 0;
+      transform-box: view-box;
+      transform-origin: 31px 5px;
+      transform: scale(0.7);
+      transition: opacity var(--t-med), transform var(--t-med);
+    }
     .summary-glyph .s-peak {
       fill: var(--proof);
       transform-box: view-box;
-      transform-origin: 15px 3.5px;
+      transform-origin: 31px 5px;
       transition: transform var(--t-med);
     }
     .summary-invite:hover .summary-glyph .s-peak,
     .summary-invite:focus-visible .summary-glyph .s-peak {
-      transform: scale(1.25);
+      transform: scale(1.22);
+    }
+    .summary-invite:hover .summary-glyph .s-peak-ring,
+    .summary-invite:focus-visible .summary-glyph .s-peak-ring {
+      opacity: 0.55;
+      transform: scale(1.35);
     }
     .summary-invite__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34em;
       font-size: 0.90625rem;
       font-weight: 500;
       color: var(--ink);
@@ -633,6 +817,11 @@
     }
     .summary-invite:hover .summary-invite__cta,
     .summary-invite:focus-visible .summary-invite__cta { color: var(--proof); }
+    .summary-invite:hover .cta-arrow,
+    .summary-invite:focus-visible .cta-arrow {
+      transform: translateX(2.5px);
+      color: var(--proof);
+    }
     .summary-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
     .live-url {
@@ -824,8 +1013,11 @@
         border-top: 1px solid var(--rule);
       }
     }
-    @media (min-width: 74em) {
+    @media (min-width: 68em) {
       .home-sheet {
+        --pad: 1.5rem;
+        --gap: 1.75rem;
+        --rail-w: 7.75rem;
         max-width: calc(var(--date-w) + 64ch + var(--rail-w) + 2 * var(--gap) + 2 * var(--pad));
         padding: 4.25rem var(--pad) 4.25rem;
       }
@@ -948,17 +1140,29 @@
       .rail-top svg { width: 0.85em; height: 0.85em; flex: none; transition: transform var(--t-fast); }
       .rail-top:hover svg { transform: translateY(-2px); }
     }
+    @media (min-width: 74em) {
+      .home-sheet {
+        --pad: 2rem;
+        --gap: 2.25rem;
+        --rail-w: 8.5rem;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .rail-sections.has-indicator.is-ready .rail-indicator { transition: opacity var(--t-fast); }
-      .exhibit-glyph .g-bar,
+      .spec-bar,
+      .spec-track__fill,
+      .spec-head,
       .summary-glyph .s-peak,
+      .summary-glyph .s-peak-ring,
+      .cta-arrow,
       .rail-top svg { transition: none; transform: none !important; }
-      .copy-btn:active,
-      .inline-copy:active { transform: none; }
+      .summary-invite:hover .summary-glyph .s-curve,
+      .summary-invite:focus-visible .summary-glyph .s-curve { animation: none; }
+      .copy-btn:active { transform: none; }
     }
     @media print {
       .home-sheet { padding: 0; max-width: none; }
-      .home-row, .findings, .exhibit-invite, .summary-invite, .cli-wrap { break-inside: avoid; }
+      .home-row, .findings, .l2-specimen, .summary-invite, .cli-wrap { break-inside: avoid; }
     }
   </style>
 </head>
@@ -983,7 +1187,7 @@
             <li><a href="https://github.com/MengerWen" rel="me">GitHub</a></li>
             <li><a href="https://x.com/MengerWen" rel="me">X</a></li>
             <li><a href="https://www.linkedin.com/in/wen-jie" rel="me">LinkedIn</a></li>
-            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">Copy</span></button></li>
+            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">copy</span></button></li>
           </ul>
           <nav class="jump-nav" aria-label="Page sections">
             <ul>
@@ -992,6 +1196,9 @@
               <li><a href="#experience">Experience</a></li>
               <li><a href="#education">Education</a></li>
               <li><a href="#beyond">Beyond</a></li>
+              <li class="jump-nav__deep jump-nav__sep" aria-hidden="true">·</li>
+              <li class="jump-nav__deep"><a href="l2-window/">L2 case study</a></li>
+              <li class="jump-nav__deep"><a href="polysemanticity-editing/">CS 182 summary</a></li>
             </ul>
           </nav>
         </div>
@@ -1013,23 +1220,65 @@
           <p class="hang"><span>2026-06–Present</span><span class="hang__flag">Flagship</span><span class="hang__sub">Research system</span></p>
           <div class="home-row__main">
             <h3 class="h-entry"><a href="l2-window/">China A-Share Level-2 Algorithmic-Order Research</a></h3>
-            <p>A native C++ <a href="https://doris.apache.org/">Apache Doris</a> streaming gateway and exchange-rule-verified SZSE/SSE tick order-book replay engine built during my quantitative research internship at GROW Investment Group. Covers <span class="num">601</span> trading days (~<span class="num">1.72M</span> SZSE stock-days), <span class="num">328–344</span> cross-sectional behavioral factors computed strictly from <span class="num">09:30–09:35</span> observable ticks, two-pass frozen calibration, <span class="num">15</span>-fold causal LightGBM evaluation, and <span class="num">5,596</span> passing regression&nbsp;tests.</p>
-            <a class="exhibit-invite" href="l2-window/">
-              <span class="exhibit-invite__lead">
-                <svg class="exhibit-glyph" viewBox="0 0 22 16" aria-hidden="true">
-                  <line class="g-axis" x1="11" y1="1" x2="11" y2="15"/>
-                  <rect class="g-bar g-bar--bid g-bar--bid1 g-bar--b1" x="3" y="2" width="6.5" height="2"/>
-                  <rect class="g-bar g-bar--bid g-bar--b2" x="5" y="5.5" width="4.5" height="2"/>
-                  <rect class="g-bar g-bar--bid g-bar--b3" x="1" y="9" width="8.5" height="2"/>
-                  <rect class="g-bar g-bar--bid g-bar--b4" x="4" y="12.5" width="5.5" height="2"/>
-                  <rect class="g-bar g-bar--ask g-bar--ask1 g-bar--a1" x="12.5" y="2" width="4.5" height="2"/>
-                  <rect class="g-bar g-bar--ask g-bar--a2" x="12.5" y="5.5" width="7.5" height="2"/>
-                  <rect class="g-bar g-bar--ask g-bar--a3" x="12.5" y="9" width="5.5" height="2"/>
-                  <rect class="g-bar g-bar--ask g-bar--a4" x="12.5" y="12.5" width="8.5" height="2"/>
-                </svg>
-                <span class="exhibit-invite__cta">Open interactive case study</span>
-              </span>
-              <span class="exhibit-invite__spec">09:30:00–09:35:00 replay &amp; 6 engineering notes</span>
+            <p>A native C++ <a href="https://doris.apache.org/">Apache Doris</a> streaming gateway and exchange-rule-verified SZSE/SSE tick order-book replay engine built during my quantitative research internship at GROW Investment Group. Computes cross-sectional behavioral factors strictly from <span class="num">09:30–09:35</span> observable ticks, paired with two-pass frozen calibration and <span class="num">15</span>-fold causal LightGBM&nbsp;evaluation.</p>
+            <dl class="findings" aria-label="Verified system scope">
+              <div class="findings__item">
+                <dt>Sample (601 trading days)</dt>
+                <dd>~1.72M SZSE stock-days</dd>
+              </div>
+              <div class="findings__item">
+                <dt>Opening-window factors</dt>
+                <dd>328–344 (09:30–09:35)</dd>
+              </div>
+              <div class="findings__item">
+                <dt>Regression suite</dt>
+                <dd>5,596 passing tests</dd>
+              </div>
+            </dl>
+            <a class="l2-specimen is-landmark" href="l2-window/#t=138" id="l2-specimen" style="--p:0.46">
+              <div class="l2-specimen__top">
+                <span class="l2-specimen__lead">
+                  <span class="spec-book" aria-hidden="true">
+                    <span class="spec-bar spec-bar--bid spec-bar--b1" data-side="b" data-lvl="0" style="--r:0.54"></span>
+                    <span class="spec-book__axis"></span>
+                    <span class="spec-bar spec-bar--ask spec-bar--a1" data-side="a" data-lvl="0" style="--r:1.00"></span>
+                    <span class="spec-bar spec-bar--bid" data-side="b" data-lvl="1" style="--r:0.23"></span>
+                    <span class="spec-bar spec-bar--ask" data-side="a" data-lvl="1" style="--r:0.69"></span>
+                    <span class="spec-bar spec-bar--bid" data-side="b" data-lvl="2" style="--r:0.46"></span>
+                    <span class="spec-bar spec-bar--ask" data-side="a" data-lvl="2" style="--r:0.85"></span>
+                    <span class="spec-bar spec-bar--bid" data-side="b" data-lvl="3" style="--r:0.85"></span>
+                    <span class="spec-bar spec-bar--ask" data-side="a" data-lvl="3" style="--r:0.92"></span>
+                  </span>
+                  <span class="l2-specimen__copy">
+                    <span class="exhibit-invite__cta"><span>Open interactive case study</span><svg class="cta-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span>
+                    <span class="l2-specimen__sub">Synthetic replay &amp; 6 notes</span>
+                  </span>
+                </span>
+                <span class="l2-specimen__readout">
+                  <span class="l2-specimen__readout-main"><span class="spec-time" id="spec-time">09:32:18</span><span class="spec-sep" aria-hidden="true">·</span><span class="spec-event" id="spec-event">Cancel / replenish</span></span>
+                  <span class="spec-imb" id="spec-imb">Imbalance −20.8%</span>
+                </span>
+              </div>
+              <div class="spec-ruler" aria-hidden="true">
+                <div class="spec-track">
+                  <div class="spec-track__rail">
+                    <span class="spec-track__fill"></span>
+                    <span class="spec-tick-mark" data-mark-s="0" style="--m:0%"></span>
+                    <span class="spec-tick-mark" data-mark-s="67" style="--m:22.3333%"></span>
+                    <span class="spec-tick-mark is-on" data-mark-s="138" style="--m:46%"></span>
+                    <span class="spec-tick-mark" data-mark-s="225" style="--m:75%"></span>
+                    <span class="spec-tick-mark" data-mark-s="300" style="--m:100%"></span>
+                    <span class="spec-head"></span>
+                  </div>
+                </div>
+                <div class="spec-labels">
+                  <span data-lbl-s="0">09:30</span>
+                  <span class="spec-labels__minor" data-lbl-s="67">09:31:07</span>
+                  <span class="is-on" data-lbl-s="138">09:32:18</span>
+                  <span class="spec-labels__minor" data-lbl-s="225">09:33:45</span>
+                  <span data-lbl-s="300">09:35</span>
+                </div>
+              </div>
             </a>
             <ul class="entry-links">
               <li class="repo-public"><a href="https://github.com/MengerWen/sirui-quant-research">Public repository</a></li>
@@ -1162,12 +1411,17 @@
             </dl>
             <a class="summary-invite" href="polysemanticity-editing/">
               <span class="summary-invite__lead">
-                <svg class="summary-glyph" viewBox="0 0 22 16" aria-hidden="true">
-                  <line class="s-axis" x1="1.5" y1="14" x2="20.5" y2="14"/>
-                  <polyline class="s-curve" points="2.5,12 6.5,12.5 11,4.5 15,3.5 19.5,10.5"/>
-                  <circle class="s-peak" cx="15" cy="3.5" r="2"/>
+                <svg class="summary-glyph" viewBox="0 0 44 22" aria-hidden="true">
+                  <line class="s-axis" x1="2" y1="19" x2="42" y2="19"/>
+                  <polyline class="s-curve" points="4,16 12,17 22,6.5 31,5 40,14"/>
+                  <circle class="s-node" cx="4" cy="16" r="1.6"/>
+                  <circle class="s-node" cx="12" cy="17" r="1.6"/>
+                  <circle class="s-node" cx="22" cy="6.5" r="1.6"/>
+                  <circle class="s-node" cx="40" cy="14" r="1.6"/>
+                  <circle class="s-peak-ring" cx="31" cy="5" r="3.5"/>
+                  <circle class="s-peak" cx="31" cy="5" r="2.2"/>
                 </svg>
-                <span class="summary-invite__cta">Open research summary</span>
+                <span class="summary-invite__cta"><span>Open research summary</span><svg class="cta-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4"/></svg></span>
               </span>
               <span class="summary-invite__spec">Pythia-6.9B tables, Top-K ablation &amp; 24-pp. PDF</span>
             </a>
@@ -1264,7 +1518,7 @@
             <li><a href="https://x.com/MengerWen" rel="me">X</a></li>
             <li><a href="https://www.linkedin.com/in/wen-jie" rel="me">LinkedIn</a></li>
             <li><a href="https://www.instagram.com/mengerwen/" rel="me">Instagram</a></li>
-            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">Copy</span></button></li>
+            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">copy</span></button></li>
             <li><a href="l2-window/">L2 case study</a></li>
             <li><a href="polysemanticity-editing/">CS 182 summary</a></li>
             <li class="footer-top"><a href="#top">Back to top</a></li>
@@ -1368,21 +1622,96 @@
             btn.addEventListener('click', function () {
               var text = btn.getAttribute('data-copy');
               navigator.clipboard.writeText(text).then(function () {
+                var isInline = btn.classList.contains('inline-copy');
                 btn.classList.add('is-copied');
-                if (labelEl) labelEl.textContent = 'Copied';
+                if (labelEl) labelEl.textContent = isInline ? 'copied' : 'Copied';
                 if (inlineIco) inlineIco.innerHTML = CHECK_ICON;
                 if (copyStatus) copyStatus.textContent = (btn.getAttribute('data-copy-label') || 'Text') + ' copied to clipboard.';
                 if (timer) window.clearTimeout(timer);
                 timer = window.setTimeout(function () {
                   timer = null;
                   btn.classList.remove('is-copied');
-                  if (labelEl) labelEl.textContent = 'Copy';
+                  if (labelEl) labelEl.textContent = isInline ? 'copy' : 'Copy';
                   if (inlineIco) inlineIco.innerHTML = COPY_ICON;
                 }, 1500);
               }).catch(function () {});
             });
           })(copyBtns[i]);
         }
+      }
+
+      /* ---------------- Interactive 09:30–09:35 L2 Specimen Strip ---------------- */
+      var specimen = document.getElementById('l2-specimen');
+      if (specimen) {
+        var SPEC_FRAMES = [
+          { s: 0, b: [0.75, 0.50, 1.00, 0.44], a: [0.31, 0.88, 0.56, 0.69], imb: 2.7, lbl: 'Open', lm: true },
+          { s: 22, b: [0.82, 0.47, 0.76, 0.59], a: [0.76, 0.59, 0.65, 0.65], imb: 8.8, lbl: 'Queue build', lm: false },
+          { s: 45, b: [0.59, 0.18, 0.73, 0.36], a: [0.50, 0.68, 0.32, 0.50], imb: 6.8, lbl: 'Active book', lm: false },
+          { s: 67, b: [0.37, 0.33, 0.48, 0.22], a: [0.19, 0.41, 0.41, 0.37], imb: 13.0, lbl: 'Trade burst', lm: true },
+          { s: 92, b: [0.85, 0.46, 0.69, 1.00], a: [0.31, 0.85, 0.85, 0.46], imb: -1.1, lbl: 'Depth shift', lm: false },
+          { s: 115, b: [0.25, 0.19, 0.38, 0.63], a: [0.75, 0.69, 0.88, 0.69], imb: -30.6, lbl: 'Ask pressure', lm: false },
+          { s: 138, b: [0.54, 0.23, 0.46, 0.85], a: [1.00, 0.69, 0.85, 0.92], imb: -20.8, lbl: 'Cancel / replenish', lm: true },
+          { s: 160, b: [1.00, 0.31, 0.62, 0.85], a: [0.92, 0.92, 0.54, 0.92], imb: -6.7, lbl: 'Queue refill', lm: false },
+          { s: 182, b: [0.87, 0.60, 0.80, 0.73], a: [0.80, 0.93, 0.60, 0.87], imb: 0.0, lbl: 'Balanced book', lm: false },
+          { s: 204, b: [0.40, 0.40, 0.80, 0.73], a: [0.73, 0.93, 0.80, 0.73], imb: -4.8, lbl: 'Mid-window flow', lm: false },
+          { s: 225, b: [0.85, 0.30, 0.55, 0.55], a: [1.00, 0.90, 0.60, 0.45], imb: -1.6, lbl: 'Rebalance', lm: true },
+          { s: 245, b: [0.52, 0.24, 0.44, 0.44], a: [0.92, 1.00, 0.48, 0.64], imb: -10.3, lbl: 'Late flow', lm: false },
+          { s: 265, b: [0.60, 0.24, 0.72, 0.44], a: [0.52, 1.00, 0.48, 0.64], imb: 0.7, lbl: 'Spread hold', lm: false },
+          { s: 282, b: [0.34, 0.17, 0.51, 0.31], a: [0.46, 1.00, 0.34, 0.46], imb: -13.2, lbl: 'Pre-cutoff', lm: false },
+          { s: 300, b: [0.13, 0.32, 0.61, 0.35], a: [0.42, 1.00, 0.39, 0.61], imb: -13.2, lbl: 'Window cutoff', lm: true }
+        ];
+        var specTime = document.getElementById('spec-time');
+        var specEvent = document.getElementById('spec-event');
+        var specImb = document.getElementById('spec-imb');
+        var bidBars = [].slice.call(specimen.querySelectorAll('.spec-bar[data-side="b"]'));
+        var askBars = [].slice.call(specimen.querySelectorAll('.spec-bar[data-side="a"]'));
+        var markEls = [].slice.call(specimen.querySelectorAll('[data-mark-s]'));
+        var lblEls = [].slice.call(specimen.querySelectorAll('[data-lbl-s]'));
+        var lastSpecIdx = 6;
+
+        function fmtSec(s) {
+          var m = 30 + Math.floor(s / 60);
+          var r = s % 60;
+          return '09:' + (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+        }
+        function paintSpecimen(idx) {
+          if (idx === lastSpecIdx) return;
+          lastSpecIdx = idx;
+          var f = SPEC_FRAMES[idx];
+          specimen.style.setProperty('--p', (f.s / 300).toFixed(4));
+          specimen.classList.toggle('is-landmark', f.lm);
+          specimen.setAttribute('href', 'l2-window/#t=' + f.s);
+          for (var i = 0; i < 4; i++) {
+            if (bidBars[i]) bidBars[i].style.setProperty('--r', f.b[i].toFixed(2));
+            if (askBars[i]) askBars[i].style.setProperty('--r', f.a[i].toFixed(2));
+          }
+          if (specTime) specTime.textContent = fmtSec(f.s);
+          if (specEvent) specEvent.textContent = f.lbl;
+          if (specImb) {
+            var sign = f.imb > 0 ? '+' : (f.imb < 0 ? '−' : '');
+            specImb.textContent = 'Imbalance ' + sign + Math.abs(f.imb).toFixed(1) + '%';
+          }
+          markEls.forEach(function (el) { el.classList.toggle('is-on', Number(el.getAttribute('data-mark-s')) === f.s); });
+          lblEls.forEach(function (el) { el.classList.toggle('is-on', Number(el.getAttribute('data-lbl-s')) === f.s); });
+        }
+        function pickFrame(ratio) {
+          var targetSec = Math.max(0, Math.min(300, ratio * 300));
+          var bestIdx = 0;
+          var bestDist = Infinity;
+          for (var i = 0; i < SPEC_FRAMES.length; i++) {
+            var d = Math.abs(SPEC_FRAMES[i].s - targetSec);
+            if (SPEC_FRAMES[i].lm && d <= 10) d *= 0.45;
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          }
+          return bestIdx;
+        }
+        specimen.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          var rect = specimen.getBoundingClientRect();
+          var pad = 16;
+          var ratio = (e.clientX - rect.left - pad) / Math.max(1, rect.width - pad * 2);
+          paintSpecimen(pickFrame(ratio));
+        });
       }
 
       var railSections = document.querySelector('.side-rail .rail-sections');
