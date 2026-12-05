@@ -75,7 +75,12 @@
       --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
-      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --t-fast: 110ms var(--ease-out);
+      --t: 160ms var(--ease-out);
+      --t-med: 220ms var(--ease-out);
+      --t-slow: 320ms var(--ease-out-expo);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -171,6 +176,59 @@
     .repo-private { display: none; }
     [data-repo="private"] .repo-public { display: none; }
     [data-repo="private"] .repo-private { display: inline; }
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.is-theme-vt::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html.is-theme-vt::view-transition-new(root) {
+      animation: theme-wipe 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      mix-blend-mode: normal;
+    }
+    @keyframes theme-wipe {
+      from { clip-path: circle(0px at var(--vt-x, 100%) var(--vt-y, 0px)); }
+      to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0px)); }
+    }
+    html.is-theme-switching,
+    html.is-theme-switching body,
+    html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .summary-invite,
+    html.is-theme-switching .paper-actions,
+    html.is-theme-switching .cli-wrap,
+    html.is-theme-switching .instrument,
+    html.is-theme-switching .panel-box,
+    html.is-theme-switching .table-wrap,
+    html.is-theme-switching .case-example {
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out) !important;
+    }
+    .nav-trail {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.55rem;
+      min-width: 0;
+    }
+    .nav-sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+    .nav-sibling {
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast);
+    }
+    .nav-sibling:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -183,7 +241,10 @@
       width: 0.95em;
       height: 0.95em;
       flex: none;
+      transition: transform var(--t-fast);
     }
+    .back-link:hover svg { transform: translateX(-2.5px); }
+    .back-link:active svg { transform: translateX(-3.5px); }
     .theme-toggle {
       font: inherit;
       color: var(--ink-2);
@@ -196,16 +257,28 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 0.2em;
       text-decoration-color: var(--control-border);
-      transition: color var(--t), text-decoration-color var(--t);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast), opacity var(--t-fast);
     }
     .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle:active { opacity: 0.72; }
     .theme-toggle[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
+      .back-link:hover svg,
+      .back-link:active svg { transform: none !important; }
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn, .inline-copy, .footer-top { display: none !important; }
       a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
@@ -334,7 +407,7 @@
       padding: 0.42rem 0.68rem;
       cursor: pointer;
       font-variant-numeric: tabular-nums;
-      transition: background-color var(--t), border-color var(--t), color var(--t);
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
     }
 
     .play-btn {
@@ -353,12 +426,37 @@
     .next-btn { color: var(--ink-2); }
 
     .ctrl-btn:hover { background: var(--surface-subtle); border-color: var(--ink); color: var(--ink); }
+    .ctrl-btn:active:not(:disabled) { transform: scale(0.97); }
     .play-btn[aria-pressed="true"],
     .speed-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
     .ctrl-btn:disabled { cursor: default; opacity: 0.55; }
 
     .replay-time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
+    .clock-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--proof);
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity var(--t), transform var(--t);
+      flex: none;
+    }
+    .instrument.is-playing .live-dot {
+      opacity: 1;
+      transform: scale(1);
+      animation: live-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.32; }
+    }
     .clock {
       color: var(--ink);
       font-size: 1.45rem;
@@ -407,7 +505,10 @@
       border: 2px solid var(--ink);
       border-radius: 50%;
       background: var(--surface-elevated);
+      transition: transform var(--t-fast), background-color var(--t-fast);
     }
+    .scrubber:enabled:hover::-webkit-slider-thumb { transform: scale(1.12); }
+    .scrubber:enabled:active::-webkit-slider-thumb { transform: scale(1.06); background: var(--ink); }
 
     .scrubber::-moz-range-thumb {
       width: 14px;
@@ -415,7 +516,10 @@
       border: 2px solid var(--ink);
       border-radius: 50%;
       background: var(--surface-elevated);
+      transition: transform var(--t-fast), background-color var(--t-fast);
     }
+    .scrubber:enabled:hover::-moz-range-thumb { transform: scale(1.12); }
+    .scrubber:enabled:active::-moz-range-thumb { transform: scale(1.06); background: var(--ink); }
 
     .range-marks {
       display: none;
@@ -477,7 +581,7 @@
       background: var(--surface-subtle);
     }
 
-    .landmark[aria-pressed="true"] .landmark-name { color: var(--ink); font-weight: 500; }
+    .landmark[aria-pressed="true"] .landmark-name { color: var(--ink); }
     .landmark:enabled:hover { background: var(--surface-subtle); border-color: var(--control-border); }
 
     @media (min-width: 36em) {
@@ -588,7 +692,6 @@
       white-space: nowrap;
       text-align: center;
       position: relative;
-      transition: background-color 180ms ease-out;
     }
 
     .book tbody th { font: 400 0.75rem/1.2 var(--sans); color: var(--ink-2); }
@@ -596,19 +699,24 @@
     .book td.depth { color: var(--ink); padding-inline: 6px; }
     .book td.bid-depth { text-align: right; }
     .book td.ask-depth { text-align: left; }
-    .book td.is-changed { background: var(--cell-flash); transition-duration: 0ms; }
+    @keyframes cell-flash {
+      from { background-color: var(--cell-flash); }
+      to { background-color: transparent; }
+    }
+    .book td.is-changed { animation: cell-flash 220ms ease-out; }
 
     .depth-bar {
       position: absolute;
       inset-block: 7px;
-      width: var(--depth);
+      inset-inline: 0;
       background: var(--depth-fill);
       pointer-events: none;
-      transition: width 120ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scaleX(var(--depth-ratio, 0));
+      transition: transform 120ms var(--ease-out);
     }
 
-    .bid-depth .depth-bar { right: 0; }
-    .ask-depth .depth-bar { left: 0; }
+    .bid-depth .depth-bar { transform-origin: right center; }
+    .ask-depth .depth-bar { transform-origin: left center; }
     .depth-value { position: relative; }
 
     .instrument .price-up { color: var(--price-up); }
@@ -646,6 +754,24 @@
     .tape tr.pattern-start td { border-top-color: var(--control-border); }
     .tape tr.pattern-end td { border-bottom-color: var(--control-border); }
 
+    .tape tr.is-fresh { animation: tape-arrive 190ms var(--ease-out); }
+    .tape tr.is-fresh:not(.pattern) td { animation: tape-flash 280ms ease-out; }
+    .instrument.is-fast .tape tr.is-fresh { animation: none; }
+    .instrument.is-fast .tape tr.is-fresh:not(.pattern) td { animation: tape-flash 140ms ease-out; }
+    .tape tr.pattern.is-pattern-lock td { animation: pattern-lock 380ms var(--ease-out); }
+    @keyframes tape-arrive {
+      from { opacity: 0.45; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes tape-flash {
+      from { background-color: var(--cell-flash); }
+      to { background-color: transparent; }
+    }
+    @keyframes pattern-lock {
+      0% { border-color: var(--proof); }
+      100% { border-color: var(--control-border); }
+    }
+
     .panel-foot {
       display: flex;
       flex-wrap: wrap;
@@ -665,9 +791,53 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.25rem 0.5rem;
+      align-items: center;
     }
-    .panel-foot--stats span:nth-child(2) { text-align: center; }
-    .panel-foot--stats span:nth-child(3) { text-align: right; }
+    .panel-foot--stats > span:nth-child(2) { text-align: center; }
+    .panel-foot--stats > span:nth-child(3) { text-align: right; }
+
+    .imb-stat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+    .imb-gauge {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 4px;
+      background: var(--surface-subtle);
+      flex: none;
+      vertical-align: middle;
+    }
+    .imb-gauge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 1px;
+      background: var(--control-border);
+      transform: translateX(-0.5px);
+    }
+    .imb-gauge__fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 50%;
+      background: var(--ink);
+      transform-origin: left center;
+      transform: scaleX(var(--imb, 0));
+      transition: transform 140ms var(--ease-out), background-color var(--t-fast);
+    }
+    .imb-gauge__fill.is-neg {
+      left: 0;
+      background: var(--proof);
+      transform-origin: right center;
+    }
 
     .panel-foot strong { color: var(--ink); font-weight: 500; }
 
@@ -676,7 +846,7 @@
       border-top: 1px solid var(--rule);
       font-size: 0.875rem;
       line-height: 1.48;
-      min-height: 66px;
+      min-height: 5.85rem;
     }
 
     .observation p { margin: 0; max-width: 66ch; }
@@ -739,14 +909,14 @@
       position: relative;
       font: 400 0.84375rem/1.46 var(--sans);
       color: var(--ink-2);
-      transition: color var(--t);
+      transition: color var(--t), opacity var(--t);
     }
 
     .note p { margin: 0; text-wrap: auto; }
     .note.is-active { color: var(--ink); }
     .note__head { color: var(--ink); font-weight: 500; margin-bottom: 0.12rem !important; }
     .note__num { color: var(--proof); margin-right: 0.45em; }
-    .note__body { margin: 0 0 1rem; transition: border-color var(--t); }
+    .note__body { margin: 0 0 1rem; transition: border-color var(--t), background-color var(--t); }
 
     @media (max-width: 63.99em) {
       .js .notes-hint { display: block; }
@@ -758,10 +928,22 @@
       .js .note {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--t), color var(--t);
+        transition: grid-template-rows 160ms var(--ease-out), color var(--t);
       }
-      .js .note.is-open { grid-template-rows: 1fr; }
-      .js .note__inner { min-height: 0; overflow: hidden; }
+      .js .note.is-open {
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 240ms var(--ease-out), color var(--t);
+      }
+      .js .note__inner {
+        min-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 120ms var(--ease-out);
+      }
+      .js .note.is-open .note__inner {
+        opacity: 1;
+        transition: opacity 220ms var(--ease-out);
+      }
       .note.is-active .note__body { border-left-color: var(--proof); }
     }
 
@@ -788,7 +970,19 @@
 
       .ledger-row__main { grid-column: 1; min-width: 0; }
       .ledger-row__notes { grid-column: 2; }
-      .note__body { margin: 0 0 1rem; }
+      .note__body {
+        padding: 0.42rem 0.65rem;
+        margin: -0.42rem -0.65rem 1rem;
+        border: 1px solid transparent;
+      }
+      .note.is-pinned .note__body {
+        background: var(--surface-elevated);
+        border-color: var(--rule);
+      }
+
+      .case-ledger.has-active-note .note:not(.is-active) {
+        opacity: 0.56;
+      }
 
       .note::before {
         content: "";
@@ -797,11 +991,13 @@
         bottom: 0.15rem;
         left: calc(var(--gap) / -2);
         width: 1px;
-        background: transparent;
-        transition: background-color var(--t);
+        background: var(--proof);
+        transform: scaleY(0);
+        transform-origin: top center;
+        transition: transform 190ms var(--ease-out);
       }
 
-      .note.is-active::before { background: var(--proof); }
+      .note.is-active::before { transform: scaleY(1); }
 
       .js .note {
         position: absolute;
@@ -810,7 +1006,7 @@
         width: var(--note-w);
       }
 
-      .js .note__body { margin: 0; }
+      .js .note__body { margin: -0.42rem -0.65rem 0; }
     }
 
     .case-foot {
@@ -856,6 +1052,24 @@
       .tape tbody td:nth-child(n+3) { font-size: 0.90625rem; }
       .tape .replay-time { font-size: 0.6875rem; }
       .panel-foot--stats { font-size: 0.6875rem; }
+      .imb-gauge { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .depth-bar,
+      .imb-gauge__fill,
+      .note::before { transition: none; }
+      .ctrl-btn:active:not(:disabled),
+      .scrubber:enabled:hover::-webkit-slider-thumb,
+      .scrubber:enabled:active::-webkit-slider-thumb,
+      .scrubber:enabled:hover::-moz-range-thumb,
+      .scrubber:enabled:active::-moz-range-thumb { transform: none; }
+      .instrument.is-playing .live-dot { animation: none; opacity: 1; transform: none; }
+      .tape tr.is-fresh,
+      .tape tr.is-fresh:not(.pattern) td,
+      .tape tr.pattern.is-pattern-lock td { animation: none; }
+      .js .note,
+      .js .note.is-open { transition: color var(--t-fast); }
     }
 
     @media print {
@@ -874,7 +1088,11 @@
   <div class="case-page">
 
     <nav class="case-nav" aria-label="Breadcrumb">
-      <a class="back-link" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>Menger Wen</span></a>
+      <div class="nav-trail">
+        <a class="back-link" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>Menger Wen</span></a>
+        <span class="nav-sep" aria-hidden="true">/</span>
+        <a class="nav-sibling" href="../polysemanticity-editing/">CS 182 summary</a>
+      </div>
       <button class="theme-toggle" type="button" hidden>Dark mode</button>
     </nav>
 
@@ -902,7 +1120,10 @@
                   <button type="button" class="ctrl-btn speed-btn" id="speed-toggle" aria-pressed="false" aria-label="Toggle playback speed between 1x and 4x" disabled>1×</button>
                   <button type="button" class="ctrl-btn next-btn" id="next-landmark" aria-label="Jump to next landmark" disabled>Next</button>
                 </div>
-                <output class="clock replay-time" id="clock" for="scrubber">09:30:00</output>
+                <span class="clock-wrap">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <output class="clock replay-time" id="clock" for="scrubber">09:30:00</output>
+                </span>
               </div>
             </div>
             <div class="range-wrap">
@@ -932,16 +1153,16 @@
                 <colgroup><col class="quantity"><col class="quote"><col class="level"><col class="quote"><col class="quantity"></colgroup>
                 <thead><tr><th scope="col">Bid size</th><th scope="col">Bid price</th><th scope="col">Level</th><th scope="col">Ask price</th><th scope="col">Ask size</th></tr></thead>
                 <tbody id="book-body">
-                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:75.00%" aria-hidden="true"></span><span class="depth-value">1,200</span></td><td class="price-flat">10.42</td><th scope="row">1</th><td class="price-up">10.43</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:31.25%" aria-hidden="true"></span><span class="depth-value">500</span></td></tr>
-                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:50.00%" aria-hidden="true"></span><span class="depth-value">800</span></td><td class="price-down">10.41</td><th scope="row">2</th><td class="price-up">10.44</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:87.50%" aria-hidden="true"></span><span class="depth-value">1,400</span></td></tr>
-                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:100.00%" aria-hidden="true"></span><span class="depth-value">1,600</span></td><td class="price-down">10.40</td><th scope="row">3</th><td class="price-up">10.45</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:56.25%" aria-hidden="true"></span><span class="depth-value">900</span></td></tr>
-                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:43.75%" aria-hidden="true"></span><span class="depth-value">700</span></td><td class="price-down">10.39</td><th scope="row">4</th><td class="price-up">10.46</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:68.75%" aria-hidden="true"></span><span class="depth-value">1,100</span></td></tr>
-                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:87.50%" aria-hidden="true"></span><span class="depth-value">1,400</span></td><td class="price-down">10.38</td><th scope="row">5</th><td class="price-up">10.47</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:93.75%" aria-hidden="true"></span><span class="depth-value">1,500</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth-ratio:0.7500" aria-hidden="true"></span><span class="depth-value">1,200</span></td><td class="price-flat">10.42</td><th scope="row">1</th><td class="price-up">10.43</td><td class="depth ask-depth"><span class="depth-bar" style="--depth-ratio:0.3125" aria-hidden="true"></span><span class="depth-value">500</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth-ratio:0.5000" aria-hidden="true"></span><span class="depth-value">800</span></td><td class="price-down">10.41</td><th scope="row">2</th><td class="price-up">10.44</td><td class="depth ask-depth"><span class="depth-bar" style="--depth-ratio:0.8750" aria-hidden="true"></span><span class="depth-value">1,400</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth-ratio:1.0000" aria-hidden="true"></span><span class="depth-value">1,600</span></td><td class="price-down">10.40</td><th scope="row">3</th><td class="price-up">10.45</td><td class="depth ask-depth"><span class="depth-bar" style="--depth-ratio:0.5625" aria-hidden="true"></span><span class="depth-value">900</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth-ratio:0.4375" aria-hidden="true"></span><span class="depth-value">700</span></td><td class="price-down">10.39</td><th scope="row">4</th><td class="price-up">10.46</td><td class="depth ask-depth"><span class="depth-bar" style="--depth-ratio:0.6875" aria-hidden="true"></span><span class="depth-value">1,100</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth-ratio:0.8750" aria-hidden="true"></span><span class="depth-value">1,400</span></td><td class="price-down">10.38</td><th scope="row">5</th><td class="price-up">10.47</td><td class="depth ask-depth"><span class="depth-bar" style="--depth-ratio:0.9375" aria-hidden="true"></span><span class="depth-value">1,500</span></td></tr>
                 </tbody>
               </table>
               <div class="panel-foot panel-foot--stats">
                 <span>Spread <strong id="spread">0.01</strong> CNY</span>
-                <span>Imbalance <strong id="imbalance">+2.7%</strong></span>
+                <span class="imb-stat">Imbalance <strong id="imbalance">+2.7%</strong><span class="imb-gauge" aria-hidden="true"><span class="imb-gauge__fill" id="imbalance-bar" style="--imb:0.054"></span></span></span>
                 <span>Prints <strong id="cum-volume">6,800</strong> sh</span>
               </div>
             </section>
@@ -1049,7 +1270,7 @@
     <footer class="case-foot">
       <div class="case-foot__nav">
         <a class="back-link" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>Back to Menger Wen</span></a>
-        <a href="../polysemanticity-editing/">CS 182 research summary</a>
+        <a href="../polysemanticity-editing/">CS 182 summary</a>
       </div>
       <span>Self-hosted fonts; zero tracking; © 2026 Menger Wen</span>
     </footer>
@@ -1063,21 +1284,49 @@
       /* ---------------- Theme sync ---------------- */
       var root = document.documentElement;
       var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       var toggle = document.querySelector('.theme-toggle');
+      var themeTimer = null;
       function currentTheme() {
         return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
       }
       function syncTheme() {
         if (toggle) toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
       }
+      function applyTheme(next) {
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('mw-theme', next); } catch (e) {}
+        syncTheme();
+      }
       if (toggle) {
         toggle.hidden = false;
         syncTheme();
         toggle.addEventListener('click', function () {
           var next = currentTheme() === 'dark' ? 'light' : 'dark';
-          root.setAttribute('data-theme', next);
-          try { localStorage.setItem('mw-theme', next); } catch (e) {}
-          syncTheme();
+          if (document.startViewTransition && !reduced.matches) {
+            var rect = toggle.getBoundingClientRect();
+            var x = rect.left + rect.width / 2;
+            var y = rect.top + rect.height / 2;
+            var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            root.style.setProperty('--vt-x', x.toFixed(1) + 'px');
+            root.style.setProperty('--vt-y', y.toFixed(1) + 'px');
+            root.style.setProperty('--vt-r', Math.ceil(r) + 'px');
+            root.classList.add('is-theme-vt');
+            try {
+              var vt = document.startViewTransition(function () { applyTheme(next); });
+              vt.finished.then(function () { root.classList.remove('is-theme-vt'); }, function () { root.classList.remove('is-theme-vt'); });
+              return;
+            } catch (e) {
+              root.classList.remove('is-theme-vt');
+            }
+          }
+          root.classList.add('is-theme-switching');
+          applyTheme(next);
+          if (themeTimer) window.clearTimeout(themeTimer);
+          themeTimer = window.setTimeout(function () {
+            themeTimer = null;
+            root.classList.remove('is-theme-switching');
+          }, 200);
         });
         if (sysDark.addEventListener) sysDark.addEventListener('change', syncTheme);
         else if (sysDark.addListener) sysDark.addListener(syncTheme);
@@ -1092,12 +1341,13 @@
       var initialTape = [
         ['Call auction', 1042, 6800], ['Residual bid', 1042, 1200], ['Residual ask', 1043, 500],
         ['Residual bid', 1041, 800], ['Residual ask', 1044, 1400], ['Residual bid', 1040, 1600], ['Residual ask', 1045, 900]
-      ].map(function (row) {
-        return { second: 0, name: row[0], price: row[1], size: row[2], pattern: null };
+      ].map(function (row, idx) {
+        return { id: idx + 1, second: 0, name: row[0], price: row[1], size: row[2], pattern: null };
       });
 
       function makeReplay() {
         var seed = 0x573B4A29;
+        var nextEventId = initialTape.length + 1;
         function random() {
           seed ^= seed << 13;
           seed ^= seed >>> 17;
@@ -1112,7 +1362,7 @@
         var snapshots = [];
         function label(side) { return side === 'bid' ? 'Bid' : 'Ask'; }
         function log(second, name, price, size, pattern) {
-          tape.push({ second: second, name: name, price: price, size: size, pattern: pattern || null });
+          tape.push({ id: nextEventId++, second: second, name: name, price: price, size: size, pattern: pattern || null });
         }
         function capture() {
           snapshots.push({
@@ -1209,12 +1459,13 @@
       var tapeBody = document.getElementById('tape-body');
       var spread = document.getElementById('spread');
       var imbalanceEl = document.getElementById('imbalance');
+      var imbalanceBar = document.getElementById('imbalance-bar');
       var cumVolumeEl = document.getElementById('cum-volume');
+      var observationP = document.querySelector('.observation p');
       var momentTitle = document.getElementById('moment-title');
       var momentDetail = document.getElementById('moment-detail');
       var landmarks = [].slice.call(document.querySelectorAll('.landmark'));
       var landmarkSeconds = landmarks.map(function (b) { return Number(b.dataset.second); });
-      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       var bookRows = [].slice.call(bookBody.querySelectorAll('tr')).map(function (tr) {
         var cells = tr.children;
@@ -1232,18 +1483,23 @@
 
       var currentSecond = 0;
       var lastSnapshot = snapshots[0];
+      var lastMaxEventId = snapshots[0].tape[snapshots[0].tape.length - 1].id;
+      var lastPattern = null;
       var playTimer = null;
-      var flashTimer = null;
       var fastMode = false;
 
-      function clearFlashes() {
-        for (var i = 0; i < bookRows.length; i++) {
-          var row = bookRows[i];
-          row.bidTd.classList.remove('is-changed');
-          row.bidPrice.classList.remove('is-changed');
-          row.askPrice.classList.remove('is-changed');
-          row.askTd.classList.remove('is-changed');
+      function pulseCell(el, active) {
+        el.classList.remove('is-changed');
+        if (!active) return;
+        if (el.animate) {
+          var bg = getComputedStyle(instrument).getPropertyValue('--cell-flash').trim();
+          if (bg) {
+            el.animate([{ backgroundColor: bg }, { backgroundColor: 'transparent' }], { duration: 220, easing: 'ease-out' });
+            return;
+          }
         }
+        void el.offsetWidth;
+        el.classList.add('is-changed');
       }
 
       function renderBook(snapshot, prevSnapshot) {
@@ -1253,10 +1509,6 @@
         snapshot.bid.forEach(function (l) { if (l[1] > maxDepth) maxDepth = l[1]; bidSum += l[1]; });
         snapshot.ask.forEach(function (l) { if (l[1] > maxDepth) maxDepth = l[1]; askSum += l[1]; });
         var flash = prevSnapshot && prevSnapshot !== snapshot && !reduced.matches;
-        if (flashTimer !== null) {
-          window.clearTimeout(flashTimer);
-          flashTimer = null;
-        }
 
         for (var i = 0; i < bookRows.length; i++) {
           var row = bookRows[i];
@@ -1265,14 +1517,14 @@
           var prevBid = prevSnapshot ? prevSnapshot.bid[i] : null;
           var prevAsk = prevSnapshot ? prevSnapshot.ask[i] : null;
 
-          row.bidBar.style.setProperty('--depth', (bidLevel[1] / maxDepth * 100).toFixed(2) + '%');
+          row.bidBar.style.setProperty('--depth-ratio', (bidLevel[1] / maxDepth).toFixed(4));
           row.bidVal.textContent = number.format(bidLevel[1]);
           row.bidPrice.textContent = priceAt(bidLevel[0]);
           row.bidPrice.className = priceClass(bidLevel[0]);
 
           row.askPrice.textContent = priceAt(askLevel[0]);
           row.askPrice.className = priceClass(askLevel[0]);
-          row.askBar.style.setProperty('--depth', (askLevel[1] / maxDepth * 100).toFixed(2) + '%');
+          row.askBar.style.setProperty('--depth-ratio', (askLevel[1] / maxDepth).toFixed(4));
           row.askVal.textContent = number.format(askLevel[1]);
 
           var bidSizeChanged = flash && prevBid && (prevBid[1] !== bidLevel[1] || prevBid[0] !== bidLevel[0]);
@@ -1280,42 +1532,50 @@
           var bidPriceChanged = flash && prevBid && prevBid[0] !== bidLevel[0];
           var askPriceChanged = flash && prevAsk && prevAsk[0] !== askLevel[0];
 
-          row.bidTd.classList.toggle('is-changed', Boolean(bidSizeChanged));
-          row.bidPrice.classList.toggle('is-changed', Boolean(bidPriceChanged));
-          row.askPrice.classList.toggle('is-changed', Boolean(askPriceChanged));
-          row.askTd.classList.toggle('is-changed', Boolean(askSizeChanged));
-        }
-
-        if (flash) {
-          flashTimer = window.setTimeout(function () {
-            flashTimer = null;
-            clearFlashes();
-          }, 180);
+          pulseCell(row.bidTd, Boolean(bidSizeChanged));
+          pulseCell(row.bidPrice, Boolean(bidPriceChanged));
+          pulseCell(row.askPrice, Boolean(askPriceChanged));
+          pulseCell(row.askTd, Boolean(askSizeChanged));
         }
 
         spread.textContent = priceAt(snapshot.ask[0][0] - snapshot.bid[0][0]);
         var imb = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum)) * 100 : 0;
         imbalanceEl.textContent = (imb >= 0 ? '+' : '−') + Math.abs(imb).toFixed(1) + '%';
+        if (imbalanceBar) {
+          var ratio = Math.min(1, Math.abs(imb) / 50);
+          imbalanceBar.style.setProperty('--imb', ratio.toFixed(3));
+          imbalanceBar.classList.toggle('is-neg', imb < 0);
+        }
         cumVolumeEl.textContent = number.format(snapshot.volume);
       }
 
-      function renderTape(events) {
+      function renderTape(events, freshAfterId, prevPattern) {
         var groups = {};
         events.forEach(function (ev) {
           if (ev.pattern) groups[ev.pattern] = (groups[ev.pattern] || 0) + 1;
         });
         function complete(ev) { return ev && ev.pattern && groups[ev.pattern] === 3; }
+        var activePattern = null;
+        for (var k in groups) if (groups[k] === 3) { activePattern = k; break; }
+        var justLocked = Boolean(activePattern && activePattern !== prevPattern && !reduced.matches);
+
         tapeBody.innerHTML = events.map(function (ev, index) {
-          var cls = '';
+          var classes = [];
           if (complete(ev)) {
             var start = !events[index - 1] || events[index - 1].pattern !== ev.pattern;
             var end = !events[index + 1] || events[index + 1].pattern !== ev.pattern;
-            cls = ' class="pattern' + (start ? ' pattern-start' : '') + (end ? ' pattern-end' : '') + '"';
+            classes.push('pattern');
+            if (start) classes.push('pattern-start');
+            if (end) classes.push('pattern-end');
+            if (justLocked) classes.push('is-pattern-lock');
           }
+          if (freshAfterId !== null && ev.id > freshAfterId && !reduced.matches) {
+            classes.push('is-fresh');
+          }
+          var cls = classes.length ? ' class="' + classes.join(' ') + '"' : '';
           return '<tr' + cls + '><td><time class="replay-time">' + timeAt(ev.second) + '</time></td><td>' + ev.name + '</td><td class="' + priceClass(ev.price) + '">' + priceAt(ev.price) + '</td><td>' + number.format(ev.size) + '</td></tr>';
         }).join('');
-        for (var k in groups) if (groups[k] === 3) return k;
-        return null;
+        return activePattern;
       }
 
       function describeMoment(second, pattern) {
@@ -1339,11 +1599,16 @@
           title = 'Between landmarks.';
           detail = 'Posts add visible queue depth, cancels remove it, and executions consume resting orders. Book and tape share the selected second.';
         }
+        var changed = momentTitle.textContent !== title || momentDetail.textContent !== detail;
         if (momentTitle.textContent !== title) momentTitle.textContent = title;
         if (momentDetail.textContent !== detail) momentDetail.textContent = detail;
+        if (changed && observationP && observationP.animate && !reduced.matches && !fastMode) {
+          observationP.animate([{ opacity: 0.42 }, { opacity: 1 }], { duration: 170, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
       }
 
       function render(second) {
+        var prevSecond = currentSecond;
         var selected = Math.max(0, Math.min(300, Math.round(Number(second) || 0)));
         var snapshot = snapshots[selected];
         var timestamp = timeAt(selected);
@@ -1357,7 +1622,10 @@
         });
         renderBook(snapshot, lastSnapshot);
         lastSnapshot = snapshot;
-        var pattern = renderTape(snapshot.tape);
+        var freshAfterId = (selected > prevSecond && (selected - prevSecond) <= 5) ? lastMaxEventId : null;
+        var pattern = renderTape(snapshot.tape, freshAfterId, lastPattern);
+        lastMaxEventId = snapshot.tape[snapshot.tape.length - 1].id;
+        lastPattern = pattern;
         describeMoment(selected, pattern);
       }
 
@@ -1376,6 +1644,7 @@
           window.clearInterval(playTimer);
           playTimer = null;
         }
+        if (instrument) instrument.classList.remove('is-playing');
         if (playBtn) {
           if (playLabel) playLabel.textContent = 'Play';
           else playBtn.textContent = 'Play';
@@ -1386,6 +1655,7 @@
 
       function startPlayback() {
         if (currentSecond >= 300) render(0);
+        if (instrument) instrument.classList.add('is-playing');
         if (playBtn) {
           if (playLabel) playLabel.textContent = 'Pause';
           else playBtn.textContent = 'Pause';
@@ -1415,6 +1685,7 @@
           fastMode = !fastMode;
           speedBtn.textContent = fastMode ? '4×' : '1×';
           speedBtn.setAttribute('aria-pressed', String(fastMode));
+          if (instrument) instrument.classList.toggle('is-fast', fastMode);
           if (playTimer !== null) {
             stopPlayback();
             startPlayback();
@@ -1452,12 +1723,19 @@
 
       if (instrument) {
         instrument.addEventListener('keydown', function (e) {
-          if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-            if (document.activeElement === range) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.code === 'Space') {
+            var tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag !== 'BUTTON' && tag !== 'A') {
               e.preventDefault();
               if (playTimer !== null) stopPlayback();
               else startPlayback();
             }
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            var step = e.shiftKey ? 10 : 1;
+            e.preventDefault();
+            stopPlayback();
+            render(currentSecond + (e.key === 'ArrowRight' ? step : -step));
           }
         });
       }
@@ -1482,11 +1760,18 @@
         for (var k in it.flags) if (it.flags[k]) return true;
         return pinned === it || (!wide.matches && it.open);
       }
+      function syncLedgerFocus() {
+        if (!ledger) return;
+        var anyActive = wide.matches && items.some(function (it) { return isOn(it); });
+        ledger.classList.toggle('has-active-note', anyActive);
+      }
       function paint(it) {
         var on = isOn(it);
         it.metric.classList.toggle('is-active', on);
         it.ref.classList.toggle('is-active', on);
         it.note.classList.toggle('is-active', on);
+        it.note.classList.toggle('is-pinned', wide.matches && pinned === it);
+        syncLedgerFocus();
       }
       function setFlag(it, key, val) { it.flags[key] = val; paint(it); }
       function bindHover(el, it, key) {

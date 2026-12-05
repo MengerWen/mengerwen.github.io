@@ -92,7 +92,12 @@
       --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
-      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --t-fast: 110ms var(--ease-out);
+      --t: 160ms var(--ease-out);
+      --t-med: 220ms var(--ease-out);
+      --t-slow: 320ms var(--ease-out-expo);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -188,6 +193,59 @@
     .repo-private { display: none; }
     [data-repo="private"] .repo-public { display: none; }
     [data-repo="private"] .repo-private { display: inline; }
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.is-theme-vt::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html.is-theme-vt::view-transition-new(root) {
+      animation: theme-wipe 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      mix-blend-mode: normal;
+    }
+    @keyframes theme-wipe {
+      from { clip-path: circle(0px at var(--vt-x, 100%) var(--vt-y, 0px)); }
+      to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0px)); }
+    }
+    html.is-theme-switching,
+    html.is-theme-switching body,
+    html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .summary-invite,
+    html.is-theme-switching .paper-actions,
+    html.is-theme-switching .cli-wrap,
+    html.is-theme-switching .instrument,
+    html.is-theme-switching .panel-box,
+    html.is-theme-switching .table-wrap,
+    html.is-theme-switching .case-example {
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out) !important;
+    }
+    .nav-trail {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.55rem;
+      min-width: 0;
+    }
+    .nav-sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+    .nav-sibling {
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast);
+    }
+    .nav-sibling:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -200,7 +258,10 @@
       width: 0.95em;
       height: 0.95em;
       flex: none;
+      transition: transform var(--t-fast);
     }
+    .back-link:hover svg { transform: translateX(-2.5px); }
+    .back-link:active svg { transform: translateX(-3.5px); }
     .theme-toggle {
       font: inherit;
       color: var(--ink-2);
@@ -213,16 +274,28 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 0.2em;
       text-decoration-color: var(--control-border);
-      transition: color var(--t), text-decoration-color var(--t);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast), opacity var(--t-fast);
     }
     .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle:active { opacity: 0.72; }
     .theme-toggle[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
+      .back-link:hover svg,
+      .back-link:active svg { transform: none !important; }
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn, .inline-copy, .footer-top { display: none !important; }
       a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
@@ -260,7 +333,7 @@
       color: var(--rule-strong);
       font-weight: 400;
     }
-    .hang__sub { color: var(--ink-2); opacity: 0.9; }
+    .hang__sub { color: var(--ink-2); }
     .hang__flag {
       color: var(--proof);
       font-weight: 500;
@@ -317,6 +390,50 @@
       gap: 0.35rem 1.25rem;
       font: 400 0.9375rem/1.5 var(--sans);
     }
+    .email-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.38rem;
+    }
+    .inline-copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.24rem;
+      min-width: 3.55rem;
+      padding: 0.16rem 0.38rem;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink-2);
+      font: 400 0.75rem/1.15 var(--sans);
+      cursor: pointer;
+      vertical-align: 0.04em;
+      transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
+    }
+    .inline-copy::after {
+      content: "";
+      position: absolute;
+      inset: -0.55rem -0.25rem;
+    }
+    .inline-copy:hover {
+      color: var(--ink);
+      border-color: var(--control-border);
+      background: var(--surface-elevated);
+    }
+    .inline-copy:active { transform: scale(0.97); }
+    .inline-copy.is-copied {
+      color: var(--ink);
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .inline-copy[hidden] { display: none; }
+    .inline-copy__ico {
+      width: 0.85em;
+      height: 0.85em;
+      flex: none;
+    }
+    .footer-top { display: list-item; }
     .jump-nav {
       margin-top: 1.05rem;
       padding-top: 0.72rem;
@@ -395,6 +512,15 @@
       justify-content: space-between;
       gap: 0.5rem 1.25rem;
       font-family: var(--sans);
+      text-decoration: none;
+      transition: border-color var(--t), background-color var(--t);
+    }
+    .exhibit-invite:hover,
+    .exhibit-invite:focus-visible {
+      border-color: var(--ink);
+    }
+    .exhibit-invite:active {
+      background: var(--surface-subtle);
     }
     .exhibit-invite__lead {
       display: inline-flex;
@@ -408,39 +534,105 @@
       display: block;
     }
     .exhibit-glyph .g-axis { stroke: var(--rule-strong); stroke-width: 1; }
-    .exhibit-glyph .g-bar { fill: var(--control-border); }
+    .exhibit-glyph .g-bar {
+      fill: var(--control-border);
+      transform-box: view-box;
+      transition: transform 150ms var(--ease-out);
+    }
+    .exhibit-glyph .g-bar--bid { transform-origin: 9.5px center; }
+    .exhibit-glyph .g-bar--ask { transform-origin: 12.5px center; }
     .exhibit-glyph .g-bar--ask1 { fill: var(--proof); }
     .exhibit-glyph .g-bar--bid1 { fill: var(--ink); }
+    .exhibit-invite:hover .exhibit-glyph .g-bar,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar {
+      transition-duration: 240ms;
+    }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--b1,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b1 { transform: scaleX(1.16); transition-delay: 0ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--b2,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b2 { transform: scaleX(0.84); transition-delay: 20ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--b3,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b3 { transform: scaleX(0.88); transition-delay: 40ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--b4,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--b4 { transform: scaleX(1.14); transition-delay: 60ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--a1,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a1 { transform: scaleX(1.28); transition-delay: 0ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--a2,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a2 { transform: scaleX(0.82); transition-delay: 20ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--a3,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a3 { transform: scaleX(1.18); transition-delay: 40ms; }
+    .exhibit-invite:hover .exhibit-glyph .g-bar--a4,
+    .exhibit-invite:focus-visible .exhibit-glyph .g-bar--a4 { transform: scaleX(0.86); transition-delay: 60ms; }
     .exhibit-invite__cta {
       font-size: 0.9375rem;
       font-weight: 500;
       color: var(--ink);
+      text-decoration-line: underline;
       text-decoration-color: var(--proof);
       text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.2em;
+      transition: color var(--t-fast);
     }
-    .exhibit-invite__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
+    .exhibit-invite:hover .exhibit-invite__cta,
+    .exhibit-invite:focus-visible .exhibit-invite__cta { color: var(--proof); }
     .exhibit-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
     .summary-invite {
       margin: 0.6rem 0 0.5rem;
-      padding: 0.65rem 0.9rem;
+      padding: 0.68rem 0.95rem;
       background: var(--surface-elevated);
       border: 1px solid var(--rule);
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 0.35rem 1rem;
       font-family: var(--sans);
+      text-decoration: none;
+      transition: border-color var(--t), background-color var(--t);
+    }
+    .summary-invite:hover,
+    .summary-invite:focus-visible {
+      border-color: var(--control-border);
+    }
+    .summary-invite:active {
+      background: var(--surface-subtle);
+    }
+    .summary-invite__lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .summary-glyph {
+      width: 22px;
+      height: 16px;
+      flex: none;
+      display: block;
+    }
+    .summary-glyph .s-axis { stroke: var(--rule-strong); stroke-width: 1; }
+    .summary-glyph .s-curve { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .summary-glyph .s-peak {
+      fill: var(--proof);
+      transform-box: view-box;
+      transform-origin: 15px 3.5px;
+      transition: transform var(--t-med);
+    }
+    .summary-invite:hover .summary-glyph .s-peak,
+    .summary-invite:focus-visible .summary-glyph .s-peak {
+      transform: scale(1.25);
     }
     .summary-invite__cta {
       font-size: 0.90625rem;
       font-weight: 500;
       color: var(--ink);
+      text-decoration-line: underline;
       text-decoration-color: var(--proof);
       text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.2em;
+      transition: color var(--t-fast);
     }
-    .summary-invite__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
+    .summary-invite:hover .summary-invite__cta,
+    .summary-invite:focus-visible .summary-invite__cta { color: var(--proof); }
     .summary-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
     .live-url {
@@ -491,16 +683,25 @@
     .cli-snippet strong { color: var(--ink); font-weight: 500; }
     .copy-btn {
       flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28rem;
+      min-width: 4.6rem;
       font: 500 0.75rem/1 var(--sans);
       color: var(--ink-2);
       background: transparent;
       border: 1px solid var(--control-border);
-      padding: 0.3rem 0.55rem;
+      padding: 0.32rem 0.55rem;
       cursor: pointer;
-      transition: color var(--t), border-color var(--t), background-color var(--t);
+      transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast), transform var(--t-fast);
     }
     .copy-btn:hover { color: var(--ink); border-color: var(--ink); background: var(--surface-subtle); }
+    .copy-btn:active { transform: scale(0.97); }
+    .copy-btn.is-copied { color: var(--ink); border-color: var(--ink); background: var(--surface-subtle); }
     .copy-btn[hidden] { display: none; }
+    .copy-btn__ico { width: 0.9em; height: 0.9em; flex: none; display: none; }
+    .copy-btn.is-copied .copy-btn__ico { display: block; }
 
     .findings {
       margin: 0.65rem 0 0.55rem;
@@ -638,6 +839,7 @@
         grid-column: 1 / 3;
       }
       .jump-nav { display: none; }
+      .footer-top { display: none; }
       .side-rail {
         display: block;
         grid-column: 3;
@@ -647,6 +849,31 @@
         padding: 0.35rem 0 0 1rem;
         border-left: 1px solid var(--rule);
         font-family: var(--sans);
+      }
+      .rail-sections {
+        position: relative;
+      }
+      .rail-indicator {
+        display: none;
+        position: absolute;
+        left: calc(-1rem - 1.5px);
+        top: 0;
+        width: 2px;
+        height: 1px;
+        background: var(--proof);
+        transform-origin: top center;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .rail-sections.has-indicator .rail-indicator {
+        display: block;
+        opacity: 1;
+      }
+      .rail-sections.has-indicator.is-ready .rail-indicator {
+        transition: transform var(--t-med), opacity var(--t-fast);
+      }
+      .rail-sections.has-indicator .rail-link.is-active::before {
+        display: none;
       }
       .rail-list {
         list-style: none;
@@ -662,7 +889,7 @@
         line-height: 1.45;
         color: var(--ink-2);
         text-decoration: none;
-        transition: color var(--t);
+        transition: color var(--t-fast);
       }
       .rail-link:hover {
         color: var(--ink);
@@ -693,7 +920,7 @@
         line-height: 1.45;
         color: var(--ink-2);
         text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
-        transition: color var(--t), text-decoration-color var(--t);
+        transition: color var(--t-fast), text-decoration-color var(--t-fast);
       }
       .rail-page:hover {
         color: var(--ink);
@@ -711,14 +938,23 @@
         text-decoration: none;
         opacity: 0;
         pointer-events: none;
-        transition: opacity var(--t), color var(--t);
+        transition: opacity var(--t), color var(--t-fast);
       }
       .rail-top.is-visible {
         opacity: 1;
         pointer-events: auto;
       }
       .rail-top:hover { color: var(--ink); }
-      .rail-top svg { width: 0.85em; height: 0.85em; flex: none; }
+      .rail-top svg { width: 0.85em; height: 0.85em; flex: none; transition: transform var(--t-fast); }
+      .rail-top:hover svg { transform: translateY(-2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rail-sections.has-indicator.is-ready .rail-indicator { transition: opacity var(--t-fast); }
+      .exhibit-glyph .g-bar,
+      .summary-glyph .s-peak,
+      .rail-top svg { transition: none; transform: none !important; }
+      .copy-btn:active,
+      .inline-copy:active { transform: none; }
     }
     @media print {
       .home-sheet { padding: 0; max-width: none; }
@@ -747,7 +983,7 @@
             <li><a href="https://github.com/MengerWen" rel="me">GitHub</a></li>
             <li><a href="https://x.com/MengerWen" rel="me">X</a></li>
             <li><a href="https://www.linkedin.com/in/wen-jie" rel="me">LinkedIn</a></li>
-            <li><a href="mailto:mengerwenjie@gmail.com">Email</a></li>
+            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">Copy</span></button></li>
           </ul>
           <nav class="jump-nav" aria-label="Page sections">
             <ul>
@@ -778,23 +1014,23 @@
           <div class="home-row__main">
             <h3 class="h-entry"><a href="l2-window/">China A-Share Level-2 Algorithmic-Order Research</a></h3>
             <p>A native C++ <a href="https://doris.apache.org/">Apache Doris</a> streaming gateway and exchange-rule-verified SZSE/SSE tick order-book replay engine built during my quantitative research internship at GROW Investment Group. Covers <span class="num">601</span> trading days (~<span class="num">1.72M</span> SZSE stock-days), <span class="num">328–344</span> cross-sectional behavioral factors computed strictly from <span class="num">09:30–09:35</span> observable ticks, two-pass frozen calibration, <span class="num">15</span>-fold causal LightGBM evaluation, and <span class="num">5,596</span> passing regression&nbsp;tests.</p>
-            <div class="exhibit-invite">
+            <a class="exhibit-invite" href="l2-window/">
               <span class="exhibit-invite__lead">
                 <svg class="exhibit-glyph" viewBox="0 0 22 16" aria-hidden="true">
                   <line class="g-axis" x1="11" y1="1" x2="11" y2="15"/>
-                  <rect class="g-bar g-bar--bid1" x="3" y="2" width="6.5" height="2"/>
-                  <rect class="g-bar" x="5" y="5.5" width="4.5" height="2"/>
-                  <rect class="g-bar" x="1" y="9" width="8.5" height="2"/>
-                  <rect class="g-bar" x="4" y="12.5" width="5.5" height="2"/>
-                  <rect class="g-bar g-bar--ask1" x="12.5" y="2" width="4.5" height="2"/>
-                  <rect class="g-bar" x="12.5" y="5.5" width="7.5" height="2"/>
-                  <rect class="g-bar" x="12.5" y="9" width="5.5" height="2"/>
-                  <rect class="g-bar" x="12.5" y="12.5" width="8.5" height="2"/>
+                  <rect class="g-bar g-bar--bid g-bar--bid1 g-bar--b1" x="3" y="2" width="6.5" height="2"/>
+                  <rect class="g-bar g-bar--bid g-bar--b2" x="5" y="5.5" width="4.5" height="2"/>
+                  <rect class="g-bar g-bar--bid g-bar--b3" x="1" y="9" width="8.5" height="2"/>
+                  <rect class="g-bar g-bar--bid g-bar--b4" x="4" y="12.5" width="5.5" height="2"/>
+                  <rect class="g-bar g-bar--ask g-bar--ask1 g-bar--a1" x="12.5" y="2" width="4.5" height="2"/>
+                  <rect class="g-bar g-bar--ask g-bar--a2" x="12.5" y="5.5" width="7.5" height="2"/>
+                  <rect class="g-bar g-bar--ask g-bar--a3" x="12.5" y="9" width="5.5" height="2"/>
+                  <rect class="g-bar g-bar--ask g-bar--a4" x="12.5" y="12.5" width="8.5" height="2"/>
                 </svg>
-                <a class="exhibit-invite__cta" href="l2-window/">Open interactive case study</a>
+                <span class="exhibit-invite__cta">Open interactive case study</span>
               </span>
               <span class="exhibit-invite__spec">09:30:00–09:35:00 replay &amp; 6 engineering notes</span>
-            </div>
+            </a>
             <ul class="entry-links">
               <li class="repo-public"><a href="https://github.com/MengerWen/sirui-quant-research">Public repository</a></li>
               <li class="repo-public"><a href="https://github.com/MengerWen/sirui-quant-research/tree/main/lv2_snapshot_workspace/native">C++ native core</a></li>
@@ -841,7 +1077,7 @@
             <p>Lossless Jupyter Notebook (<code>.ipynb</code>) to Markdown converter for documentation and LLM context pipelines. Preserves code cells, text outputs, tracebacks, images, HTML tables, JSON, LaTeX, raw cells, and&nbsp;attachments.</p>
             <div class="cli-wrap">
               <pre class="cli-snippet" aria-label="Example nb2md command">$ <strong>ipynb2md</strong> research_eval.ipynb -o report.md</pre>
-              <button class="copy-btn" type="button" data-copy="ipynb2md research_eval.ipynb -o report.md" hidden>Copy</button>
+              <button class="copy-btn" type="button" data-copy="ipynb2md research_eval.ipynb -o report.md" data-copy-label="Command" hidden><svg class="copy-btn__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5L5.5 10.5L11.5 3.5"/></svg><span class="copy-btn__label">Copy</span></button>
             </div>
             <ul class="entry-links">
               <li><a href="https://github.com/MengerWen/nb2md">Repository</a></li>
@@ -924,10 +1160,17 @@
                 <dd>Pearson r ≥ 0.76</dd>
               </div>
             </dl>
-            <div class="summary-invite">
-              <a class="summary-invite__cta" href="polysemanticity-editing/">Open research summary</a>
+            <a class="summary-invite" href="polysemanticity-editing/">
+              <span class="summary-invite__lead">
+                <svg class="summary-glyph" viewBox="0 0 22 16" aria-hidden="true">
+                  <line class="s-axis" x1="1.5" y1="14" x2="20.5" y2="14"/>
+                  <polyline class="s-curve" points="2.5,12 6.5,12.5 11,4.5 15,3.5 19.5,10.5"/>
+                  <circle class="s-peak" cx="15" cy="3.5" r="2"/>
+                </svg>
+                <span class="summary-invite__cta">Open research summary</span>
+              </span>
               <span class="summary-invite__spec">Pythia-6.9B tables, Top-K ablation &amp; 24-pp. PDF</span>
-            </div>
+            </a>
             <ul class="entry-links">
               <li><a href="papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">Full paper (PDF, 24 pp.)</a></li>
             </ul>
@@ -1021,9 +1264,10 @@
             <li><a href="https://x.com/MengerWen" rel="me">X</a></li>
             <li><a href="https://www.linkedin.com/in/wen-jie" rel="me">LinkedIn</a></li>
             <li><a href="https://www.instagram.com/mengerwen/" rel="me">Instagram</a></li>
-            <li><a href="mailto:mengerwenjie@gmail.com">Email</a></li>
+            <li class="email-item"><a href="mailto:mengerwenjie@gmail.com">Email</a><button class="inline-copy" type="button" data-copy="mengerwenjie@gmail.com" data-copy-label="Email address" aria-label="Copy email address" hidden><svg class="inline-copy__ico" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg><span class="inline-copy__label">Copy</span></button></li>
             <li><a href="l2-window/">L2 case study</a></li>
             <li><a href="polysemanticity-editing/">CS 182 summary</a></li>
+            <li class="footer-top"><a href="#top">Back to top</a></li>
           </ul>
           <p class="colophon-text">Hand-written static HTML and CSS. Self-hosted STIX Two Text, IBM Plex Sans, and IBM Plex Mono—zero analytics, zero cookies, zero third-party requests. Updated <time datetime="2026-12-05">2026-12-05</time>. © 2026 Menger&nbsp;Wen.</p>
         </div>
@@ -1034,13 +1278,16 @@
 
       <aside class="side-rail" aria-label="On this page">
         <nav aria-label="Page sections">
-          <ul class="rail-list">
-            <li><a class="rail-link is-active" href="#work" aria-current="location">Selected work</a></li>
-            <li><a class="rail-link" href="#research">Research</a></li>
-            <li><a class="rail-link" href="#experience">Experience</a></li>
-            <li><a class="rail-link" href="#education">Education</a></li>
-            <li><a class="rail-link" href="#beyond">Beyond work</a></li>
-          </ul>
+          <div class="rail-sections">
+            <span class="rail-indicator" aria-hidden="true"></span>
+            <ul class="rail-list">
+              <li><a class="rail-link is-active" href="#work" aria-current="location">Selected work</a></li>
+              <li><a class="rail-link" href="#research">Research</a></li>
+              <li><a class="rail-link" href="#experience">Experience</a></li>
+              <li><a class="rail-link" href="#education">Education</a></li>
+              <li><a class="rail-link" href="#beyond">Beyond work</a></li>
+            </ul>
+          </div>
           <hr class="rail-sep" aria-hidden="true">
           <ul class="rail-list" aria-label="Deep-dive pages">
             <li><a class="rail-page" href="l2-window/">L2 case study</a></li>
@@ -1051,49 +1298,95 @@
       </aside>
     </div><!-- /.home-layout -->
   </div>
+  <span class="visually-hidden" id="copy-status" aria-live="polite"></span>
 
   <script>
     (function () {
       'use strict';
       var root = document.documentElement;
       var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       var toggle = document.querySelector('.theme-toggle');
+      var themeTimer = null;
+
+      function currentTheme() {
+        return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
+      }
+      function syncTheme() {
+        if (toggle) toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+      }
+      function applyTheme(next) {
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('mw-theme', next); } catch (e) {}
+        syncTheme();
+      }
       if (toggle) {
-        function currentTheme() {
-          return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
-        }
-        function sync() {
-          toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
-        }
         toggle.hidden = false;
-        sync();
+        syncTheme();
         toggle.addEventListener('click', function () {
           var next = currentTheme() === 'dark' ? 'light' : 'dark';
-          root.setAttribute('data-theme', next);
-          try { localStorage.setItem('mw-theme', next); } catch (e) {}
-          sync();
+          if (document.startViewTransition && !reduced.matches) {
+            var rect = toggle.getBoundingClientRect();
+            var x = rect.left + rect.width / 2;
+            var y = rect.top + rect.height / 2;
+            var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            root.style.setProperty('--vt-x', x.toFixed(1) + 'px');
+            root.style.setProperty('--vt-y', y.toFixed(1) + 'px');
+            root.style.setProperty('--vt-r', Math.ceil(r) + 'px');
+            root.classList.add('is-theme-vt');
+            try {
+              var vt = document.startViewTransition(function () { applyTheme(next); });
+              vt.finished.then(function () { root.classList.remove('is-theme-vt'); }, function () { root.classList.remove('is-theme-vt'); });
+              return;
+            } catch (e) {
+              root.classList.remove('is-theme-vt');
+            }
+          }
+          root.classList.add('is-theme-switching');
+          applyTheme(next);
+          if (themeTimer) window.clearTimeout(themeTimer);
+          themeTimer = window.setTimeout(function () {
+            themeTimer = null;
+            root.classList.remove('is-theme-switching');
+          }, 200);
         });
-        if (sysDark.addEventListener) sysDark.addEventListener('change', sync);
-        else if (sysDark.addListener) sysDark.addListener(sync);
+        if (sysDark.addEventListener) sysDark.addEventListener('change', syncTheme);
+        else if (sysDark.addListener) sysDark.addListener(syncTheme);
       }
 
-      var copyBtns = document.querySelectorAll('.copy-btn[data-copy]');
+      var copyStatus = document.getElementById('copy-status');
+      var COPY_ICON = '<rect x="4.5" y="4.5" width="7" height="7" rx="1"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/>';
+      var CHECK_ICON = '<path d="M2.5 7.5L5.5 10.5L11.5 3.5"/>';
+      var copyBtns = document.querySelectorAll('[data-copy]');
       if (navigator.clipboard && copyBtns.length) {
         for (var i = 0; i < copyBtns.length; i++) {
           (function (btn) {
             btn.hidden = false;
             var timer = null;
+            var labelEl = btn.querySelector('.copy-btn__label, .inline-copy__label');
+            var inlineIco = btn.querySelector('.inline-copy__ico');
             btn.addEventListener('click', function () {
-              navigator.clipboard.writeText(btn.getAttribute('data-copy')).then(function () {
-                btn.textContent = 'Copied';
+              var text = btn.getAttribute('data-copy');
+              navigator.clipboard.writeText(text).then(function () {
+                btn.classList.add('is-copied');
+                if (labelEl) labelEl.textContent = 'Copied';
+                if (inlineIco) inlineIco.innerHTML = CHECK_ICON;
+                if (copyStatus) copyStatus.textContent = (btn.getAttribute('data-copy-label') || 'Text') + ' copied to clipboard.';
                 if (timer) window.clearTimeout(timer);
-                timer = window.setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+                timer = window.setTimeout(function () {
+                  timer = null;
+                  btn.classList.remove('is-copied');
+                  if (labelEl) labelEl.textContent = 'Copy';
+                  if (inlineIco) inlineIco.innerHTML = COPY_ICON;
+                }, 1500);
               }).catch(function () {});
             });
           })(copyBtns[i]);
         }
       }
 
+      var railSections = document.querySelector('.side-rail .rail-sections');
+      var railIndicator = document.querySelector('.side-rail .rail-indicator');
       var railLinks = [].slice.call(document.querySelectorAll('.side-rail .rail-link[href^="#"]'));
       var railTop = document.querySelector('.side-rail .rail-top');
       if (railLinks.length) {
@@ -1103,6 +1396,24 @@
         }).filter(function (item) { return item.el; });
 
         var activeLink = null;
+        var indicatorArmed = false;
+
+        function moveIndicator(link) {
+          if (!railSections || !railIndicator || !link) return;
+          if (!railSections.offsetHeight) return;
+          var pad = 5;
+          var top = link.offsetTop + pad;
+          var height = Math.max(10, link.offsetHeight - pad * 2);
+          railIndicator.style.transform = 'translateY(' + top + 'px) scaleY(' + height + ')';
+          if (!indicatorArmed) {
+            railSections.classList.add('has-indicator');
+            indicatorArmed = true;
+            window.requestAnimationFrame(function () {
+              railSections.classList.add('is-ready');
+            });
+          }
+        }
+
         function setActive(next) {
           if (activeLink === next) return;
           for (var j = 0; j < targets.length; j++) {
@@ -1112,6 +1423,7 @@
             else targets[j].link.removeAttribute('aria-current');
           }
           activeLink = next;
+          moveIndicator(next);
         }
 
         var rafId = 0;
@@ -1135,6 +1447,7 @@
             }
           }
           setActive(chosen);
+          if (activeLink) moveIndicator(activeLink);
         }
 
         function onScroll() {
@@ -1143,6 +1456,9 @@
 
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { if (activeLink) moveIndicator(activeLink); });
+        }
         updateRail();
       }
     })();

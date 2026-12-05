@@ -43,7 +43,12 @@
       --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
-      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --t-fast: 110ms var(--ease-out);
+      --t: 160ms var(--ease-out);
+      --t-med: 220ms var(--ease-out);
+      --t-slow: 320ms var(--ease-out-expo);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -139,6 +144,59 @@
     .repo-private { display: none; }
     [data-repo="private"] .repo-public { display: none; }
     [data-repo="private"] .repo-private { display: inline; }
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.is-theme-vt::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html.is-theme-vt::view-transition-new(root) {
+      animation: theme-wipe 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      mix-blend-mode: normal;
+    }
+    @keyframes theme-wipe {
+      from { clip-path: circle(0px at var(--vt-x, 100%) var(--vt-y, 0px)); }
+      to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0px)); }
+    }
+    html.is-theme-switching,
+    html.is-theme-switching body,
+    html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .summary-invite,
+    html.is-theme-switching .paper-actions,
+    html.is-theme-switching .cli-wrap,
+    html.is-theme-switching .instrument,
+    html.is-theme-switching .panel-box,
+    html.is-theme-switching .table-wrap,
+    html.is-theme-switching .case-example {
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out) !important;
+    }
+    .nav-trail {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.55rem;
+      min-width: 0;
+    }
+    .nav-sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+    .nav-sibling {
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast);
+    }
+    .nav-sibling:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -151,7 +209,10 @@
       width: 0.95em;
       height: 0.95em;
       flex: none;
+      transition: transform var(--t-fast);
     }
+    .back-link:hover svg { transform: translateX(-2.5px); }
+    .back-link:active svg { transform: translateX(-3.5px); }
     .theme-toggle {
       font: inherit;
       color: var(--ink-2);
@@ -164,16 +225,28 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 0.2em;
       text-decoration-color: var(--control-border);
-      transition: color var(--t), text-decoration-color var(--t);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast), opacity var(--t-fast);
     }
     .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle:active { opacity: 0.72; }
     .theme-toggle[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
+      .back-link:hover svg,
+      .back-link:active svg { transform: none !important; }
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn, .inline-copy, .footer-top { display: none !important; }
       a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
@@ -235,7 +308,7 @@
       <ul class="nf-links">
         <li><a href="/">Home</a></li>
         <li><a href="/l2-window/">L2 case study</a></li>
-        <li><a href="/polysemanticity-editing/">CS 182 research summary</a></li>
+        <li><a href="/polysemanticity-editing/">CS 182 summary</a></li>
       </ul>
     </main>
   </div>
@@ -244,24 +317,52 @@
       'use strict';
       var root = document.documentElement;
       var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       var toggle = document.querySelector('.theme-toggle');
+      var themeTimer = null;
       if (!toggle) return;
       function currentTheme() {
         return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
       }
-      function sync() {
+      function syncTheme() {
         toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
       }
-      toggle.hidden = false;
-      sync();
-      toggle.addEventListener('click', function () {
-        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      function applyTheme(next) {
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('mw-theme', next); } catch (e) {}
-        sync();
+        syncTheme();
+      }
+      toggle.hidden = false;
+      syncTheme();
+      toggle.addEventListener('click', function () {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        if (document.startViewTransition && !reduced.matches) {
+          var rect = toggle.getBoundingClientRect();
+          var x = rect.left + rect.width / 2;
+          var y = rect.top + rect.height / 2;
+          var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+          root.style.setProperty('--vt-x', x.toFixed(1) + 'px');
+          root.style.setProperty('--vt-y', y.toFixed(1) + 'px');
+          root.style.setProperty('--vt-r', Math.ceil(r) + 'px');
+          root.classList.add('is-theme-vt');
+          try {
+            var vt = document.startViewTransition(function () { applyTheme(next); });
+            vt.finished.then(function () { root.classList.remove('is-theme-vt'); }, function () { root.classList.remove('is-theme-vt'); });
+            return;
+          } catch (e) {
+            root.classList.remove('is-theme-vt');
+          }
+        }
+        root.classList.add('is-theme-switching');
+        applyTheme(next);
+        if (themeTimer) window.clearTimeout(themeTimer);
+        themeTimer = window.setTimeout(function () {
+          themeTimer = null;
+          root.classList.remove('is-theme-switching');
+        }, 200);
       });
-      if (sysDark.addEventListener) sysDark.addEventListener('change', sync);
-      else if (sysDark.addListener) sysDark.addListener(sync);
+      if (sysDark.addEventListener) sysDark.addEventListener('change', syncTheme);
+      else if (sysDark.addListener) sysDark.addListener(syncTheme);
     })();
   </script>
 </body>

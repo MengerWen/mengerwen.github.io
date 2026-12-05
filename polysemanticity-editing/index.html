@@ -80,7 +80,12 @@
       --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
-      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --t-fast: 110ms var(--ease-out);
+      --t: 160ms var(--ease-out);
+      --t-med: 220ms var(--ease-out);
+      --t-slow: 320ms var(--ease-out-expo);
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
@@ -176,6 +181,59 @@
     .repo-private { display: none; }
     [data-repo="private"] .repo-public { display: none; }
     [data-repo="private"] .repo-private { display: inline; }
+    @view-transition {
+      navigation: auto;
+    }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 180ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.is-theme-vt::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    html.is-theme-vt::view-transition-new(root) {
+      animation: theme-wipe 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      mix-blend-mode: normal;
+    }
+    @keyframes theme-wipe {
+      from { clip-path: circle(0px at var(--vt-x, 100%) var(--vt-y, 0px)); }
+      to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 100%) var(--vt-y, 0px)); }
+    }
+    html.is-theme-switching,
+    html.is-theme-switching body,
+    html.is-theme-switching .exhibit-invite,
+    html.is-theme-switching .summary-invite,
+    html.is-theme-switching .paper-actions,
+    html.is-theme-switching .cli-wrap,
+    html.is-theme-switching .instrument,
+    html.is-theme-switching .panel-box,
+    html.is-theme-switching .table-wrap,
+    html.is-theme-switching .case-example {
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out) !important;
+    }
+    .nav-trail {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.55rem;
+      min-width: 0;
+    }
+    .nav-sep {
+      color: var(--rule-strong);
+      user-select: none;
+    }
+    .nav-sibling {
+      color: var(--ink-2);
+      font-size: 0.875rem;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast);
+    }
+    .nav-sibling:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
     .back-link {
       display: inline-flex;
       align-items: center;
@@ -188,7 +246,10 @@
       width: 0.95em;
       height: 0.95em;
       flex: none;
+      transition: transform var(--t-fast);
     }
+    .back-link:hover svg { transform: translateX(-2.5px); }
+    .back-link:active svg { transform: translateX(-3.5px); }
     .theme-toggle {
       font: inherit;
       color: var(--ink-2);
@@ -201,16 +262,28 @@
       text-decoration-thickness: 1px;
       text-underline-offset: 0.2em;
       text-decoration-color: var(--control-border);
-      transition: color var(--t), text-decoration-color var(--t);
+      transition: color var(--t-fast), text-decoration-color var(--t-fast), opacity var(--t-fast);
     }
     .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle:active { opacity: 0.72; }
     .theme-toggle[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+      html { scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
+      .back-link:hover svg,
+      .back-link:active svg { transform: none !important; }
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn, .inline-copy, .footer-top { display: none !important; }
       a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
@@ -262,16 +335,25 @@
       justify-content: space-between;
       gap: 0.5rem 1.25rem;
       font-family: var(--sans);
+      text-decoration: none;
+      transition: border-color var(--t), background-color var(--t);
     }
+    .paper-actions:hover,
+    .paper-actions:focus-visible { border-color: var(--ink); }
+    .paper-actions:active { background: var(--surface-subtle); }
 
     .paper-actions__cta {
       font-size: 0.9375rem;
       font-weight: 500;
       color: var(--ink);
+      text-decoration-line: underline;
       text-decoration-color: var(--proof);
       text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.2em;
+      transition: color var(--t-fast);
     }
-    .paper-actions__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
+    .paper-actions:hover .paper-actions__cta,
+    .paper-actions:focus-visible .paper-actions__cta { color: var(--proof); }
     .paper-actions__meta { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
     .paper-section {
@@ -289,11 +371,28 @@
 
     .paper-section p { max-width: 66ch; }
 
-    .table-wrap {
-      overflow-x: auto;
+    .table-shell {
+      position: relative;
       margin: 0.9rem 0 0.65rem;
       border: 1px solid var(--rule);
       background: var(--surface-elevated);
+    }
+    .table-shell::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 2.25rem;
+      background: linear-gradient(to right, transparent, var(--surface-elevated) 86%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--t);
+    }
+    .table-shell.has-scroll-right::after { opacity: 1; }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .data-table {
@@ -301,7 +400,7 @@
       border-collapse: collapse;
       font: 400 0.875rem/1.4 var(--sans);
       font-variant-numeric: tabular-nums lining-nums;
-      min-width: 34rem;
+      min-width: 31.5rem;
     }
 
     .data-table th, .data-table td {
@@ -351,6 +450,7 @@
       left: 0;
       width: var(--w);
       background: var(--ink);
+      transform-origin: left center;
     }
     .bar-fill--high { background: var(--proof); }
     .val-strong { font-weight: 600; color: var(--ink); }
@@ -417,21 +517,51 @@
       width: 100%;
       height: auto;
       font-family: var(--sans);
+      overflow: visible;
     }
     .ablation-svg .grid-line { stroke: var(--rule); stroke-width: 1; }
     .ablation-svg .axis-line { stroke: var(--control-border); stroke-width: 1; }
-    .ablation-svg .curve { fill: none; stroke: var(--ink); stroke-width: 2; }
-    .ablation-svg .pt { fill: var(--surface-elevated); stroke: var(--ink); stroke-width: 2; }
+    .ablation-svg .crosshair {
+      stroke: var(--control-border);
+      stroke-width: 1;
+      stroke-dasharray: 2.5 2.5;
+      opacity: 0;
+      transition: opacity var(--t-fast);
+      pointer-events: none;
+    }
+    .ablation-svg.is-inspecting .crosshair { opacity: 1; }
+    .ablation-svg .curve { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ablation-svg .pt-node { cursor: pointer; outline: none; }
+    .ablation-svg .pt-hit { fill: transparent; }
+    .ablation-svg .pt {
+      fill: var(--surface-elevated);
+      stroke: var(--ink);
+      stroke-width: 2;
+      transition: r var(--t-fast), fill var(--t-fast), stroke var(--t-fast);
+    }
     .ablation-svg .pt--peak { fill: var(--proof); stroke: var(--proof); }
+    .ablation-svg .pt-node.is-active .pt { fill: var(--proof); stroke: var(--proof); }
+    .ablation-svg .pt-node:focus-visible .pt { stroke: var(--ink); stroke-width: 2.5; }
     .ablation-svg .tick { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
-    .ablation-svg .val { fill: var(--ink); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ablation-svg .val { fill: var(--ink); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; transition: fill var(--t-fast); }
     .ablation-svg .val--peak { fill: var(--proof); font-weight: 600; }
+    .ablation-svg .val.is-active { fill: var(--proof); font-weight: 600; }
     .axis-caption {
       margin: 0.25rem 0 0;
       text-align: center;
       font: 400 0.8125rem/1.35 var(--sans);
       color: var(--ink-2);
     }
+    .ablation-readout {
+      margin: 0.65rem 0 0;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--rule);
+      min-height: 2.85em;
+      font: 400 0.8125rem/1.45 var(--sans);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .ablation-readout strong { color: var(--ink); font-weight: 600; }
 
     .corr-table {
       width: 100%;
@@ -444,6 +574,7 @@
       padding: 0.48rem 0.35rem;
       border: 1px solid var(--rule);
       text-align: center;
+      transition: background-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
     }
     .corr-table thead th, .corr-table tbody th {
       font-size: 0.75rem;
@@ -451,13 +582,34 @@
       color: var(--ink-2);
       background: var(--paper);
     }
+    .corr-table tbody td { cursor: default; }
+    .corr-table tbody td:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
     .corr-table td.diag { background: var(--surface-subtle); color: var(--ink-2); }
     .corr-table td.strong { background: color-mix(in srgb, var(--ink) 10%, var(--surface-elevated)); font-weight: 600; color: var(--ink); }
     .corr-table td.mid { background: color-mix(in srgb, var(--ink) 5%, var(--surface-elevated)); color: var(--ink); }
+    .corr-table th.is-axis-active {
+      color: var(--ink);
+      background: var(--surface-subtle);
+      font-weight: 600;
+    }
+    .corr-table td.is-sym-active {
+      box-shadow: inset 0 0 0 1.5px var(--control-border);
+      background: var(--surface-subtle);
+    }
+    .corr-table td.is-cell-active {
+      box-shadow: inset 0 0 0 1.5px var(--proof);
+      color: var(--ink);
+      font-weight: 600;
+    }
     .corr-table tfoot th, .corr-table tfoot td {
       background: var(--paper);
       border-top: 2px solid var(--control-border);
       font-size: 0.78125rem;
+      color: var(--ink-2);
+    }
+    .corr-note {
+      margin: 0.65rem 0 0;
+      font: 400 0.78125rem/1.45 var(--sans);
       color: var(--ink-2);
     }
 
@@ -500,6 +652,9 @@
       gap: 0.5rem 1.4rem;
     }
 
+    @media (max-width: 39.99em) {
+      .data-table th, .data-table td { padding: 0.54rem 0.6rem; }
+    }
     @media (min-width: 44em) {
       .case-example dl {
         grid-template-columns: 7.5rem minmax(0, 1fr);
@@ -513,7 +668,8 @@
     }
     @media print {
       .paper-page { padding: 0; max-width: none; }
-      .table-wrap, .case-example, .panel-box { break-inside: avoid; }
+      .table-shell::after { display: none !important; }
+      .table-shell, .case-example, .panel-box { break-inside: avoid; }
     }
   </style>
 </head>
@@ -523,7 +679,11 @@
   <div class="paper-page">
 
     <nav class="paper-nav" aria-label="Breadcrumb">
-      <a class="back-link" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>Menger Wen</span></a>
+      <div class="nav-trail">
+        <a class="back-link" href="../"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4L3.5 8l4 4"/></svg><span>Menger Wen</span></a>
+        <span class="nav-sep" aria-hidden="true">/</span>
+        <a class="nav-sibling" href="../l2-window/">L2 case study</a>
+      </div>
       <button class="theme-toggle" type="button" hidden>Dark mode</button>
     </nav>
 
@@ -532,10 +692,10 @@
       <p class="paper-meta">Hongyi Chen, Yubo Fan, Tianhao Qian, <strong>Jie Wen</strong> (Lead implementer) · <a href="https://github.com/Berkeley-CS182/cs182fa25_public">UC Berkeley CS 182</a>, Fall 2025</p>
       <p class="paper-meta">Supervised by <a href="https://www2.eecs.berkeley.edu/Faculty/Homepages/sahai.html">Prof. Anant Sahai</a> &amp; <a href="https://gireejar.github.io/">Prof. Gireeja Ranade</a> · Updated <time datetime="2026-12-05">2026-12-05</time></p>
       <p>Does editing individual neurons automatically avoid collateral damage compared with layer-level weight updates? On a <span class="num">100</span>-pair factual benchmark built over <a href="https://github.com/EleutherAI/pythia">EleutherAI Pythia</a>, we compare neuron-level <a href="https://arxiv.org/abs/2503.01090">FiNE</a> and rank-one layer-level <a href="https://arxiv.org/abs/2202.05262">ROME</a> on <code>Pythia-6.9B</code> and show that polysemantic overlap severely constrains locality in both—while FiNE stays sharply non-local even on low-overlap&nbsp;controls.</p>
-      <div class="paper-actions">
-        <a class="paper-actions__cta" href="../papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">Read full paper (PDF, 24 pp.)</a>
+      <a class="paper-actions" href="../papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">
+        <span class="paper-actions__cta">Read full paper (PDF, 24 pp.)</span>
         <span class="paper-actions__meta">1.3 MB · methodology, code &amp; Appendix A/B</span>
-      </div>
+      </a>
     </header>
 
     <main id="content">
@@ -544,8 +704,9 @@
         <h2 id="results-heading">Head-to-head locality on Pythia-6.9B</h2>
         <p>Each benchmark pair consists of an edit fact <em>A</em> and a locality fact <em>B</em> grouped by gradient-free neuron Jaccard overlap (<code>SET-POLY</code> high overlap vs. <code>SET-MONO</code> low-overlap control, probed via mid layers of <code>Pythia-160M</code>). Both editors target FFN Layer <span class="num">28</span> on 8-bit quantized <code>Pythia-6.9B</code> with the edited layer held in higher&nbsp;precision.</p>
 
-        <div class="table-wrap">
-          <table class="data-table">
+        <div class="table-shell" id="results-table-shell">
+          <div class="table-wrap" id="results-table-wrap">
+            <table class="data-table">
             <caption class="visually-hidden">Comparison of FiNE neuron-level editing and ROME layer-level editing across SET-POLY and SET-MONO subsets on Pythia-6.9B</caption>
             <thead>
               <tr>
@@ -619,7 +780,8 @@
                 <td>[7.83, 34.17]</td>
               </tr>
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
         <p class="caption">From Tables 1 and 2 of the paper. ROME exhibits a statistically significant separation between high- and low-overlap regimes (Welch’s <span class="num">t = 4.58</span>, <span class="num">p = 3.3 × 10<sup>−5</sup></span>, disjoint 95% confidence intervals). Under FiNE, even <code>SET-MONO</code> controls drop <span class="num">77.20%</span>, while <code>SET-POLY</code> edit success falls to <span class="num">12%</span> (vs. <span class="num">58%</span> in <code>SET-MONO</code>).</p>
 
@@ -640,7 +802,7 @@
           <div class="panel-box">
             <h3>FiNE Top-K ablation on SET-POLY (N = 50)</h3>
             <p class="sub">Combined score (Edit Success and Locality) follows a sharp inverted U-shape, peaking at <span class="num">K = 100</span> (<span class="num">0.44</span>) and collapsing at both small (<span class="num">K = 10, 20</span>) and large (<span class="num">K = 200</span>) neuron&nbsp;budgets.</p>
-            <svg class="ablation-svg" viewBox="0 0 380 206" role="img" aria-label="Log-scale line chart of FiNE combined score across K values 10, 20, 50, 100, and 200 showing an inverted U-shape peaking at K equals 100 with score 0.44">
+            <svg class="ablation-svg" id="ablation-svg" viewBox="0 0 380 206" role="img" aria-label="Log-scale line chart of FiNE combined score across K values 10, 20, 50, 100, and 200 showing an inverted U-shape peaking at K equals 100 with score 0.44">
               <!-- Horizontal grid -->
               <line class="grid-line" x1="44" y1="24" x2="360" y2="24"/>
               <line class="grid-line" x1="44" y1="62" x2="360" y2="62"/>
@@ -648,6 +810,7 @@
               <line class="grid-line" x1="44" y1="138" x2="360" y2="138"/>
               <line class="axis-line" x1="44" y1="176" x2="360" y2="176"/>
               <line class="axis-line" x1="44" y1="24" x2="44" y2="176"/>
+              <line class="crosshair" id="ablation-crosshair" x1="271" y1="24" x2="271" y2="176" aria-hidden="true"/>
               <!-- Y ticks: 0.50 -> 24, 0.40 -> 62, 0.30 -> 100, 0.20 -> 138, 0.10 -> 176 -->
               <text class="tick" x="36" y="28" text-anchor="end">0.50</text>
               <text class="tick" x="36" y="66" text-anchor="end">0.40</text>
@@ -661,18 +824,18 @@
               <line class="axis-line" x1="271" y1="176" x2="271" y2="180"/>
               <line class="axis-line" x1="334" y1="176" x2="334" y2="180"/>
               <!-- Y values: 0.14->161, 0.12->168, 0.42->54, 0.44->47, 0.18->146 -->
-              <polyline class="curve" points="62,161 125,168 208,54 271,47 334,146"/>
-              <circle class="pt" cx="62" cy="161" r="3.5"/>
-              <circle class="pt" cx="125" cy="168" r="3.5"/>
-              <circle class="pt" cx="208" cy="54" r="3.5"/>
-              <circle class="pt pt--peak" cx="271" cy="47" r="4.5"/>
-              <circle class="pt" cx="334" cy="146" r="3.5"/>
+              <polyline class="curve" id="ablation-curve" points="62,161 125,168 208,54 271,47 334,146"/>
+              <g class="pt-node" data-k="10" data-x="62" tabindex="0" role="button" aria-label="K equals 10, combined score 0.14"><circle class="pt-hit" cx="62" cy="161" r="14"/><circle class="pt" cx="62" cy="161" r="3.5"/></g>
+              <g class="pt-node" data-k="20" data-x="125" tabindex="0" role="button" aria-label="K equals 20, combined score 0.12"><circle class="pt-hit" cx="125" cy="168" r="14"/><circle class="pt" cx="125" cy="168" r="3.5"/></g>
+              <g class="pt-node" data-k="50" data-x="208" tabindex="0" role="button" aria-label="K equals 50, combined score 0.42"><circle class="pt-hit" cx="208" cy="54" r="14"/><circle class="pt" cx="208" cy="54" r="3.5"/></g>
+              <g class="pt-node" data-k="100" data-x="271" tabindex="0" role="button" aria-label="K equals 100, peak combined score 0.44"><circle class="pt-hit" cx="271" cy="47" r="14"/><circle class="pt pt--peak" cx="271" cy="47" r="4.5"/></g>
+              <g class="pt-node" data-k="200" data-x="334" tabindex="0" role="button" aria-label="K equals 200, combined score 0.18"><circle class="pt-hit" cx="334" cy="146" r="14"/><circle class="pt" cx="334" cy="146" r="3.5"/></g>
               <!-- Data labels -->
-              <text class="val" x="62" y="149" text-anchor="middle">0.14</text>
-              <text class="val" x="119" y="157" text-anchor="end">0.12</text>
-              <text class="val" x="199" y="45" text-anchor="end">0.42</text>
-              <text class="val val--peak" x="271" y="34" text-anchor="middle">0.44 (K=100)</text>
-              <text class="val" x="339" y="139" text-anchor="start">0.18</text>
+              <text class="val" data-val-k="10" x="62" y="149" text-anchor="middle">0.14</text>
+              <text class="val" data-val-k="20" x="119" y="157" text-anchor="end">0.12</text>
+              <text class="val" data-val-k="50" x="199" y="45" text-anchor="end">0.42</text>
+              <text class="val val--peak" data-val-k="100" x="271" y="34" text-anchor="middle">0.44 (K=100)</text>
+              <text class="val" data-val-k="200" x="339" y="139" text-anchor="start">0.18</text>
               <!-- X axis ticks & dedicated title row -->
               <text class="tick" x="62" y="195" text-anchor="middle">10</text>
               <text class="tick" x="125" y="195" text-anchor="middle">20</text>
@@ -681,50 +844,51 @@
               <text class="tick" x="334" y="195" text-anchor="middle">200</text>
             </svg>
             <p class="axis-caption">Top-K neurons (log scale)</p>
+            <p class="ablation-readout" id="ablation-readout" aria-live="polite"><strong>K = 100 · 0.44 (peak)</strong> — Optimal trade-off between edit success and locality on SET-POLY; inspect points to compare budgets.</p>
           </div>
 
           <div class="panel-box">
             <h3>Cross-scale overlap consistency (Pythia 70M–1B)</h3>
             <p class="sub">Pearson <span class="num">r</span> of Jaccard overlap rankings across all <span class="num">100</span> pairs (mid-third layers, Figure A.1). Rankings hold (<span class="num">r ≥ 0.76</span>) while mean overlap sparsifies with&nbsp;scale.</p>
-            <table class="corr-table">
+            <table class="corr-table" id="corr-table">
               <caption class="visually-hidden">Pearson correlation matrix of mechanistic neuron overlap across Pythia 70M, 160M, 410M, and 1B models</caption>
               <thead>
                 <tr>
                   <th scope="col">Probe</th>
-                  <th scope="col">70M</th>
-                  <th scope="col">160M</th>
-                  <th scope="col">410M</th>
-                  <th scope="col">1B</th>
+                  <th scope="col" data-col="0">70M</th>
+                  <th scope="col" data-col="1">160M</th>
+                  <th scope="col" data-col="2">410M</th>
+                  <th scope="col" data-col="3">1B</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">70M</th>
-                  <td class="diag">1.00</td>
-                  <td class="strong">0.94</td>
-                  <td class="mid">0.76</td>
-                  <td class="mid">0.77</td>
+                  <th scope="row" data-row="0">70M</th>
+                  <td class="diag" data-row="0" data-col="0" tabindex="0">1.00</td>
+                  <td class="strong" data-row="0" data-col="1" tabindex="0">0.94</td>
+                  <td class="mid" data-row="0" data-col="2" tabindex="0">0.76</td>
+                  <td class="mid" data-row="0" data-col="3" tabindex="0">0.77</td>
                 </tr>
                 <tr>
-                  <th scope="row">160M</th>
-                  <td class="strong">0.94</td>
-                  <td class="diag">1.00</td>
-                  <td class="mid">0.78</td>
-                  <td class="mid">0.77</td>
+                  <th scope="row" data-row="1">160M</th>
+                  <td class="strong" data-row="1" data-col="0" tabindex="0">0.94</td>
+                  <td class="diag" data-row="1" data-col="1" tabindex="0">1.00</td>
+                  <td class="mid" data-row="1" data-col="2" tabindex="0">0.78</td>
+                  <td class="mid" data-row="1" data-col="3" tabindex="0">0.77</td>
                 </tr>
                 <tr>
-                  <th scope="row">410M</th>
-                  <td class="mid">0.76</td>
-                  <td class="mid">0.78</td>
-                  <td class="diag">1.00</td>
-                  <td class="strong">0.94</td>
+                  <th scope="row" data-row="2">410M</th>
+                  <td class="mid" data-row="2" data-col="0" tabindex="0">0.76</td>
+                  <td class="mid" data-row="2" data-col="1" tabindex="0">0.78</td>
+                  <td class="diag" data-row="2" data-col="2" tabindex="0">1.00</td>
+                  <td class="strong" data-row="2" data-col="3" tabindex="0">0.94</td>
                 </tr>
                 <tr>
-                  <th scope="row">1B</th>
-                  <td class="mid">0.77</td>
-                  <td class="mid">0.77</td>
-                  <td class="strong">0.94</td>
-                  <td class="diag">1.00</td>
+                  <th scope="row" data-row="3">1B</th>
+                  <td class="mid" data-row="3" data-col="0" tabindex="0">0.77</td>
+                  <td class="mid" data-row="3" data-col="1" tabindex="0">0.77</td>
+                  <td class="strong" data-row="3" data-col="2" tabindex="0">0.94</td>
+                  <td class="diag" data-row="3" data-col="3" tabindex="0">1.00</td>
                 </tr>
               </tbody>
               <tfoot>
@@ -737,6 +901,7 @@
                 </tr>
               </tfoot>
             </table>
+            <p class="corr-note">Hover or focus any cell to trace its row, column, and symmetric pair.</p>
           </div>
         </div>
       </section>
@@ -776,24 +941,200 @@
       'use strict';
       var root = document.documentElement;
       var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       var toggle = document.querySelector('.theme-toggle');
-      if (!toggle) return;
+      var themeTimer = null;
+
       function currentTheme() {
         return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
       }
-      function sync() {
-        toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+      function syncTheme() {
+        if (toggle) toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
       }
-      toggle.hidden = false;
-      sync();
-      toggle.addEventListener('click', function () {
-        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      function applyTheme(next) {
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('mw-theme', next); } catch (e) {}
-        sync();
-      });
-      if (sysDark.addEventListener) sysDark.addEventListener('change', sync);
-      else if (sysDark.addListener) sysDark.addListener(sync);
+        syncTheme();
+      }
+      if (toggle) {
+        toggle.hidden = false;
+        syncTheme();
+        toggle.addEventListener('click', function () {
+          var next = currentTheme() === 'dark' ? 'light' : 'dark';
+          if (document.startViewTransition && !reduced.matches) {
+            var rect = toggle.getBoundingClientRect();
+            var x = rect.left + rect.width / 2;
+            var y = rect.top + rect.height / 2;
+            var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            root.style.setProperty('--vt-x', x.toFixed(1) + 'px');
+            root.style.setProperty('--vt-y', y.toFixed(1) + 'px');
+            root.style.setProperty('--vt-r', Math.ceil(r) + 'px');
+            root.classList.add('is-theme-vt');
+            try {
+              var vt = document.startViewTransition(function () { applyTheme(next); });
+              vt.finished.then(function () { root.classList.remove('is-theme-vt'); }, function () { root.classList.remove('is-theme-vt'); });
+              return;
+            } catch (e) {
+              root.classList.remove('is-theme-vt');
+            }
+          }
+          root.classList.add('is-theme-switching');
+          applyTheme(next);
+          if (themeTimer) window.clearTimeout(themeTimer);
+          themeTimer = window.setTimeout(function () {
+            themeTimer = null;
+            root.classList.remove('is-theme-switching');
+          }, 200);
+        });
+        if (sysDark.addEventListener) sysDark.addEventListener('change', syncTheme);
+        else if (sysDark.addListener) sysDark.addListener(syncTheme);
+      }
+
+      /* ---------------- Mobile table scroll fade ---------------- */
+      var tableShell = document.getElementById('results-table-shell');
+      var tableWrap = document.getElementById('results-table-wrap');
+      if (tableShell && tableWrap) {
+        function syncScrollHint() {
+          var remaining = tableWrap.scrollWidth - tableWrap.clientWidth - tableWrap.scrollLeft;
+          tableShell.classList.toggle('has-scroll-right', remaining > 4);
+        }
+        tableWrap.addEventListener('scroll', syncScrollHint, { passive: true });
+        window.addEventListener('resize', syncScrollHint, { passive: true });
+        syncScrollHint();
+      }
+
+      /* ---------------- One-time data reveals (WAAPI, visible by default) ---------------- */
+      if (!reduced.matches && 'IntersectionObserver' in window && Element.prototype.animate) {
+        if (tableWrap) {
+          var bars = [].slice.call(tableWrap.querySelectorAll('.bar-fill'));
+          if (bars.length) {
+            var barObs = new IntersectionObserver(function (entries) {
+              if (!entries[0].isIntersecting) return;
+              barObs.disconnect();
+              bars.forEach(function (bar, idx) {
+                bar.animate(
+                  [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+                  { duration: 420, delay: idx * 45, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
+                );
+              });
+            }, { threshold: 0.25 });
+            barObs.observe(tableWrap);
+          }
+        }
+
+        var ablationSvg = document.getElementById('ablation-svg');
+        var ablationCurve = document.getElementById('ablation-curve');
+        if (ablationSvg && ablationCurve && ablationCurve.getTotalLength) {
+          var curveObs = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) return;
+            curveObs.disconnect();
+            var len = ablationCurve.getTotalLength();
+            ablationCurve.style.strokeDasharray = String(len);
+            var anim = ablationCurve.animate(
+              [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+              { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+            );
+            anim.onfinish = function () { ablationCurve.style.strokeDasharray = ''; };
+            var pts = [].slice.call(ablationSvg.querySelectorAll('.pt-node .pt'));
+            pts.forEach(function (pt, idx) {
+              pt.animate(
+                [{ opacity: 0.2 }, { opacity: 1 }],
+                { duration: 220, delay: 90 + idx * 70, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+              );
+            });
+          }, { threshold: 0.3 });
+          curveObs.observe(ablationSvg);
+        }
+      }
+
+      /* ---------------- Interactive Top-K crosshair & readout ---------------- */
+      var abSvg = document.getElementById('ablation-svg');
+      var crosshair = document.getElementById('ablation-crosshair');
+      var readout = document.getElementById('ablation-readout');
+      var kInfo = {
+        '10': { head: 'K = 10 · 0.14', body: 'Too few edited neurons; edit success and locality both collapse under high overlap.' },
+        '20': { head: 'K = 20 · 0.12', body: 'Default FiNE budget remains non-local on SET-POLY (lowest combined score).' },
+        '50': { head: 'K = 50 · 0.42', body: 'Sharp recovery once the edited subspace captures the target fact update.' },
+        '100': { head: 'K = 100 · 0.44 (peak)', body: 'Optimal trade-off between edit success and locality on SET-POLY.' },
+        '200': { head: 'K = 200 · 0.18', body: 'Excess neuron budget spills across shared features and erodes collateral facts.' }
+      };
+      if (abSvg && crosshair && readout) {
+        var nodes = [].slice.call(abSvg.querySelectorAll('.pt-node'));
+        var valLabels = [].slice.call(abSvg.querySelectorAll('.val[data-val-k]'));
+        var defaultHtml = readout.innerHTML;
+        function setActiveK(k, x) {
+          abSvg.classList.add('is-inspecting');
+          crosshair.setAttribute('x1', x);
+          crosshair.setAttribute('x2', x);
+          nodes.forEach(function (n) {
+            var on = n.getAttribute('data-k') === k;
+            n.classList.toggle('is-active', on);
+            var c = n.querySelector('.pt');
+            if (c) c.setAttribute('r', on ? '5' : (c.classList.contains('pt--peak') ? '4.5' : '3.5'));
+          });
+          valLabels.forEach(function (v) {
+            v.classList.toggle('is-active', v.getAttribute('data-val-k') === k);
+          });
+          if (kInfo[k]) {
+            readout.innerHTML = '<strong>' + kInfo[k].head + '</strong> — ' + kInfo[k].body;
+          }
+        }
+        function clearActiveK() {
+          abSvg.classList.remove('is-inspecting');
+          nodes.forEach(function (n) {
+            n.classList.remove('is-active');
+            var c = n.querySelector('.pt');
+            if (c) c.setAttribute('r', c.classList.contains('pt--peak') ? '4.5' : '3.5');
+          });
+          valLabels.forEach(function (v) { v.classList.remove('is-active'); });
+          readout.innerHTML = defaultHtml;
+        }
+        nodes.forEach(function (node) {
+          var k = node.getAttribute('data-k');
+          var x = node.getAttribute('data-x');
+          node.addEventListener('pointerenter', function () { setActiveK(k, x); });
+          node.addEventListener('focus', function () { setActiveK(k, x); });
+          node.addEventListener('click', function () { setActiveK(k, x); });
+          node.addEventListener('blur', function () { clearActiveK(); });
+        });
+        abSvg.addEventListener('pointerleave', clearActiveK);
+      }
+
+      /* ---------------- Interactive 4x4 correlation matrix highlight ---------------- */
+      var corrTable = document.getElementById('corr-table');
+      if (corrTable) {
+        var corrCells = [].slice.call(corrTable.querySelectorAll('tbody td[data-row]'));
+        var rowHeads = [].slice.call(corrTable.querySelectorAll('tbody th[data-row]'));
+        var colHeads = [].slice.call(corrTable.querySelectorAll('thead th[data-col]'));
+        function clearCorr() {
+          corrCells.forEach(function (td) { td.classList.remove('is-cell-active', 'is-sym-active'); });
+          rowHeads.forEach(function (th) { th.classList.remove('is-axis-active'); });
+          colHeads.forEach(function (th) { th.classList.remove('is-axis-active'); });
+        }
+        function highlightCorr(r, c) {
+          clearCorr();
+          rowHeads.forEach(function (th) {
+            if (th.getAttribute('data-row') === r) th.classList.add('is-axis-active');
+          });
+          colHeads.forEach(function (th) {
+            if (th.getAttribute('data-col') === c) th.classList.add('is-axis-active');
+          });
+          corrCells.forEach(function (td) {
+            var tr = td.getAttribute('data-row');
+            var tc = td.getAttribute('data-col');
+            if (tr === r && tc === c) td.classList.add('is-cell-active');
+            else if (tr === c && tc === r) td.classList.add('is-sym-active');
+          });
+        }
+        corrCells.forEach(function (td) {
+          var r = td.getAttribute('data-row');
+          var c = td.getAttribute('data-col');
+          td.addEventListener('pointerenter', function () { highlightCorr(r, c); });
+          td.addEventListener('focus', function () { highlightCorr(r, c); });
+          td.addEventListener('blur', clearCorr);
+        });
+        corrTable.addEventListener('pointerleave', clearCorr);
+      }
     })();
   </script>
 </body>
