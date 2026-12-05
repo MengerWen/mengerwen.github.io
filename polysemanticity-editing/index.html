@@ -77,6 +77,7 @@
       --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
       --date-w: 8.5rem;
+      --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
       --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -115,7 +116,9 @@
       text-size-adjust: 100%;
       background: var(--paper);
       scrollbar-color: var(--control-border) var(--paper);
+      scroll-behavior: smooth;
     }
+    section[id] { scroll-margin-top: 2.5rem; }
     body {
       margin: 0;
       background: var(--paper);
@@ -207,13 +210,14 @@
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
 
     .paper-page {
       --pad: 1.25rem;
-      max-width: calc(56rem + 2 * var(--pad));
+      max-width: calc(64rem + 2 * var(--pad));
       margin: 0 auto;
       padding: 2rem var(--pad) 4rem;
     }
@@ -317,7 +321,15 @@
     .data-table th:first-child, .data-table td:first-child,
     .data-table th:nth-child(2), .data-table td:nth-child(2) { text-align: left; }
     .data-table tbody tr:last-child td { border-bottom: 0; }
-    .data-table .group-break td { border-top: 1px solid var(--control-border); }
+    .data-table tr.subhead-row th {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      background: var(--paper);
+      border-top: 1px solid var(--control-border);
+      border-bottom: 1px solid var(--control-border);
+      white-space: nowrap;
+    }
 
     .bar-cell { min-width: 9.5rem; }
     .bar-row {
@@ -411,9 +423,15 @@
     .ablation-svg .curve { fill: none; stroke: var(--ink); stroke-width: 2; }
     .ablation-svg .pt { fill: var(--surface-elevated); stroke: var(--ink); stroke-width: 2; }
     .ablation-svg .pt--peak { fill: var(--proof); stroke: var(--proof); }
-    .ablation-svg .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
-    .ablation-svg .val { fill: var(--ink); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .ablation-svg .tick { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .ablation-svg .val { fill: var(--ink); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
     .ablation-svg .val--peak { fill: var(--proof); font-weight: 600; }
+    .axis-caption {
+      margin: 0.25rem 0 0;
+      text-align: center;
+      font: 400 0.8125rem/1.35 var(--sans);
+      color: var(--ink-2);
+    }
 
     .corr-table {
       width: 100%;
@@ -438,6 +456,7 @@
     .corr-table td.mid { background: color-mix(in srgb, var(--ink) 5%, var(--surface-elevated)); color: var(--ink); }
     .corr-table tfoot th, .corr-table tfoot td {
       background: var(--paper);
+      border-top: 2px solid var(--control-border);
       font-size: 0.78125rem;
       color: var(--ink-2);
     }
@@ -492,6 +511,10 @@
     @media (min-width: 64em) {
       .paper-page { --pad: 2rem; padding-top: 2.5rem; }
     }
+    @media print {
+      .paper-page { padding: 0; max-width: none; }
+      .table-wrap, .case-example, .panel-box { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -511,7 +534,7 @@
       <p>Does editing individual neurons automatically avoid collateral damage compared with layer-level weight updates? On a <span class="num">100</span>-pair factual benchmark built over <a href="https://github.com/EleutherAI/pythia">EleutherAI Pythia</a>, we compare neuron-level <a href="https://arxiv.org/abs/2503.01090">FiNE</a> and rank-one layer-level <a href="https://arxiv.org/abs/2202.05262">ROME</a> on <code>Pythia-6.9B</code> and show that polysemantic overlap severely constrains locality in both—while FiNE stays sharply non-local even on low-overlap&nbsp;controls.</p>
       <div class="paper-actions">
         <a class="paper-actions__cta" href="../papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">Read full paper (PDF, 24 pp.)</a>
-        <span class="paper-actions__meta">1.3 MB · includes methodology, code listings &amp; Appendix A/B</span>
+        <span class="paper-actions__meta">1.3 MB · methodology, code &amp; Appendix A/B</span>
       </div>
     </header>
 
@@ -530,8 +553,8 @@
                 <th scope="col">Overlap regime</th>
                 <th scope="col">Avg. clipped drop in P(B)</th>
                 <th scope="col">N</th>
-                <th scope="col">Fact B acc / SD</th>
-                <th scope="col">Locality / 95% CI</th>
+                <th scope="col">Fact B acc (pre → post)</th>
+                <th scope="col">Locality score</th>
               </tr>
             </thead>
             <tbody>
@@ -546,7 +569,7 @@
                 </td>
                 <td>50</td>
                 <td>88% → 10%</td>
-                <td>0.18 locality</td>
+                <td>0.18</td>
               </tr>
               <tr>
                 <td><strong>FiNE</strong> (K = 20)</td>
@@ -559,9 +582,17 @@
                 </td>
                 <td>50</td>
                 <td>82% → 24%</td>
-                <td>0.42 locality</td>
+                <td>0.42</td>
               </tr>
-              <tr class="group-break">
+              <tr class="subhead-row">
+                <th scope="col">Editor</th>
+                <th scope="col">Overlap regime</th>
+                <th scope="col">Avg. clipped drop in P(B)</th>
+                <th scope="col">N</th>
+                <th scope="col">Drop SD</th>
+                <th scope="col">95% CI (%)</th>
+              </tr>
+              <tr>
                 <td><strong>ROME</strong> (rank-1)</td>
                 <td><code>SET-POLY</code> (high)</td>
                 <td class="bar-cell">
@@ -571,7 +602,7 @@
                   </span>
                 </td>
                 <td>30</td>
-                <td>± 40.93% SD</td>
+                <td>± 40.93%</td>
                 <td>[50.47, 81.04]</td>
               </tr>
               <tr>
@@ -584,7 +615,7 @@
                   </span>
                 </td>
                 <td>20</td>
-                <td>± 28.15% SD</td>
+                <td>± 28.15%</td>
                 <td>[7.83, 34.17]</td>
               </tr>
             </tbody>
@@ -609,7 +640,7 @@
           <div class="panel-box">
             <h3>FiNE Top-K ablation on SET-POLY (N = 50)</h3>
             <p class="sub">Combined score (Edit Success and Locality) follows a sharp inverted U-shape, peaking at <span class="num">K = 100</span> (<span class="num">0.44</span>) and collapsing at both small (<span class="num">K = 10, 20</span>) and large (<span class="num">K = 200</span>) neuron&nbsp;budgets.</p>
-            <svg class="ablation-svg" viewBox="0 0 380 210" role="img" aria-label="Line chart of FiNE combined score across K values 10, 20, 50, 100, and 200 showing an inverted U-shape peaking at K equals 100 with score 0.44">
+            <svg class="ablation-svg" viewBox="0 0 380 206" role="img" aria-label="Log-scale line chart of FiNE combined score across K values 10, 20, 50, 100, and 200 showing an inverted U-shape peaking at K equals 100 with score 0.44">
               <!-- Horizontal grid -->
               <line class="grid-line" x1="44" y1="24" x2="360" y2="24"/>
               <line class="grid-line" x1="44" y1="62" x2="360" y2="62"/>
@@ -623,27 +654,33 @@
               <text class="tick" x="36" y="104" text-anchor="end">0.30</text>
               <text class="tick" x="36" y="142" text-anchor="end">0.20</text>
               <text class="tick" x="36" y="180" text-anchor="end">0.10</text>
-              <!-- X positions (linear 0..200 mapped to 54..346): K=10->69, K=20->83, K=50->127, K=100->200, K=200->346 -->
-              <!-- Y values: 0.14->160.8, 0.12->168.4, 0.42->54.4, 0.44->46.8, 0.18->145.6 -->
-              <polyline class="curve" points="69,161 83,168 127,54 200,47 346,146"/>
-              <circle class="pt" cx="69" cy="161" r="3.5"/>
-              <circle class="pt" cx="83" cy="168" r="3.5"/>
-              <circle class="pt" cx="127" cy="54" r="3.5"/>
-              <circle class="pt pt--peak" cx="200" cy="47" r="4.5"/>
-              <circle class="pt" cx="346" cy="146" r="3.5"/>
+              <!-- Log-scaled X positions (log10 10..200 mapped to 62..334): K=10->62, K=20->125, K=50->208, K=100->271, K=200->334 -->
+              <line class="axis-line" x1="62" y1="176" x2="62" y2="180"/>
+              <line class="axis-line" x1="125" y1="176" x2="125" y2="180"/>
+              <line class="axis-line" x1="208" y1="176" x2="208" y2="180"/>
+              <line class="axis-line" x1="271" y1="176" x2="271" y2="180"/>
+              <line class="axis-line" x1="334" y1="176" x2="334" y2="180"/>
+              <!-- Y values: 0.14->161, 0.12->168, 0.42->54, 0.44->47, 0.18->146 -->
+              <polyline class="curve" points="62,161 125,168 208,54 271,47 334,146"/>
+              <circle class="pt" cx="62" cy="161" r="3.5"/>
+              <circle class="pt" cx="125" cy="168" r="3.5"/>
+              <circle class="pt" cx="208" cy="54" r="3.5"/>
+              <circle class="pt pt--peak" cx="271" cy="47" r="4.5"/>
+              <circle class="pt" cx="334" cy="146" r="3.5"/>
               <!-- Data labels -->
-              <text class="val" x="64" y="152" text-anchor="middle">0.14</text>
-              <text class="val" x="95" y="166" text-anchor="start">0.12</text>
-              <text class="val" x="122" y="45" text-anchor="end">0.42</text>
-              <text class="val val--peak" x="200" y="36" text-anchor="middle">0.44 (K=100)</text>
-              <text class="val" x="346" y="136" text-anchor="middle">0.18</text>
-              <!-- X axis labels -->
-              <text class="tick" x="69" y="194" text-anchor="middle">10</text>
-              <text class="tick" x="127" y="194" text-anchor="middle">50</text>
-              <text class="tick" x="200" y="194" text-anchor="middle">100</text>
-              <text class="tick" x="346" y="194" text-anchor="middle">200</text>
-              <text class="tick" x="273" y="194" text-anchor="middle">Top-K neurons</text>
+              <text class="val" x="62" y="149" text-anchor="middle">0.14</text>
+              <text class="val" x="119" y="157" text-anchor="end">0.12</text>
+              <text class="val" x="199" y="45" text-anchor="end">0.42</text>
+              <text class="val val--peak" x="271" y="34" text-anchor="middle">0.44 (K=100)</text>
+              <text class="val" x="339" y="139" text-anchor="start">0.18</text>
+              <!-- X axis ticks & dedicated title row -->
+              <text class="tick" x="62" y="195" text-anchor="middle">10</text>
+              <text class="tick" x="125" y="195" text-anchor="middle">20</text>
+              <text class="tick" x="208" y="195" text-anchor="middle">50</text>
+              <text class="tick" x="271" y="195" text-anchor="middle">100</text>
+              <text class="tick" x="334" y="195" text-anchor="middle">200</text>
             </svg>
+            <p class="axis-caption">Top-K neurons (log scale)</p>
           </div>
 
           <div class="panel-box">

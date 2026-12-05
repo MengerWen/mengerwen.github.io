@@ -72,6 +72,7 @@
       --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
       --date-w: 8.5rem;
+      --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
       --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -110,7 +111,9 @@
       text-size-adjust: 100%;
       background: var(--paper);
       scrollbar-color: var(--control-border) var(--paper);
+      scroll-behavior: smooth;
     }
+    section[id] { scroll-margin-top: 2.5rem; }
     body {
       margin: 0;
       background: var(--paper);
@@ -202,7 +205,8 @@
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
 
@@ -333,7 +337,18 @@
       transition: background-color var(--t), border-color var(--t), color var(--t);
     }
 
-    .play-btn { min-width: 4.25rem; }
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38em;
+      min-width: 4.85rem;
+    }
+    .play-ico {
+      width: 0.72em;
+      height: 0.72em;
+      flex: none;
+    }
     .speed-btn { min-width: 2.5rem; color: var(--ink-2); }
     .next-btn { color: var(--ink-2); }
 
@@ -473,7 +488,7 @@
     }
 
     @media (min-width: 52em) {
-      .range-marks { display: block; }
+      .range-marks { display: block; top: 24px; height: 7px; }
       .landmarks {
         display: block;
         position: relative;
@@ -485,10 +500,19 @@
         top: 0;
         left: var(--mark);
         transform: translateX(-50%);
-        border-color: var(--rule);
+        border: 0;
+        border-top: 2px solid transparent;
         align-items: center;
         text-align: center;
-        padding-inline: 11px;
+        padding: 5px 10px 7px;
+      }
+      .landmark:enabled:hover {
+        background: var(--surface-subtle);
+        border-top-color: var(--control-border);
+      }
+      .landmark[aria-pressed="true"] {
+        border-top-color: var(--ink);
+        background: var(--surface-subtle);
       }
       .landmark[data-second="0"] { --mark: 0%; transform: none; align-items: flex-start; text-align: left; }
       .landmark[data-second="67"] { --mark: 22.3333%; }
@@ -742,7 +766,7 @@
     }
 
     @media (min-width: 64em) {
-      .case-page { --pad: 2rem; padding-top: 2.5rem; }
+      .case-page { --pad: 2rem; --note-w: 16.5rem; padding-top: 2.5rem; }
 
       .case-ledger::before {
         content: "";
@@ -835,10 +859,12 @@
     }
 
     @media print {
+      .case-page { padding: 0; max-width: none; }
       .case-ledger::before { display: none !important; }
       .js .note { position: static !important; width: auto !important; display: block !important; }
       .js .note__inner { overflow: visible !important; }
       .controls-actions, .notes-hint { display: none !important; }
+      .instrument, .ledger-row { break-inside: avoid; }
     }
   </style>
 </head>
@@ -872,7 +898,7 @@
               <label for="scrubber">Synthetic replay time</label>
               <div class="controls-right">
                 <div class="controls-actions">
-                  <button type="button" class="ctrl-btn play-btn" id="play-toggle" aria-pressed="false" disabled>Play</button>
+                  <button type="button" class="ctrl-btn play-btn" id="play-toggle" aria-pressed="false" disabled><svg class="play-ico" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M3 2.2L10 6 3 9.8V2.2Z"/></svg><span class="play-label">Play</span></button>
                   <button type="button" class="ctrl-btn speed-btn" id="speed-toggle" aria-pressed="false" aria-label="Toggle playback speed between 1x and 4x" disabled>1×</button>
                   <button type="button" class="ctrl-btn next-btn" id="next-landmark" aria-label="Jump to next landmark" disabled>Next</button>
                 </div>
@@ -962,11 +988,11 @@
           <div class="ledger-row__notes">
             <aside class="note" id="n1" data-k="1" aria-label="Note 1"><div class="note__inner"><div class="note__body">
               <p class="note__head"><span class="note__num">1</span>Why SZSE and SSE diverge</p>
-              <p>SZSE tick orders log every raw submission; SSE publishes only residual book quantities while immediate fills appear in trades alone, requiring exchange-rule order reconstruction before checking factor visibility.</p>
+              <p>SZSE logs every raw submission; SSE publishes only residual depth while immediate fills appear in trades alone, requiring exchange-rule reconstruction before checking factor visibility.</p>
             </div></div></aside>
             <aside class="note" id="n2" data-k="2" aria-label="Note 2"><div class="note__inner"><div class="note__body">
               <p class="note__head"><span class="note__num">2</span>Why the 09:35 cutoff</p>
-              <p>Decision time is fixed at 09:35 so features use strictly observable 09:30–09:35 ticks and returns start after 09:35. SZSE expanded from 328 to 344 columns after replay verification; SSE calibrates independently at 340.</p>
+              <p>Decision time locks at 09:35 so features use strictly observable 09:30–09:35 ticks and returns start afterward. SZSE expanded from 328 to 344 columns after replay checks; SSE calibrates at 340.</p>
             </div></div></aside>
           </div>
         </div>
@@ -1340,13 +1366,20 @@
         return fastMode ? 35 : 120;
       }
 
+      var playLabel = playBtn ? playBtn.querySelector('.play-label') : null;
+      var playPath = playBtn ? playBtn.querySelector('.play-ico path') : null;
+      var PLAY_PATH = 'M3 2.2L10 6 3 9.8V2.2Z';
+      var PAUSE_PATH = 'M2.5 2.2h2.4v7.6H2.5V2.2Zm4.6 0h2.4v7.6H7.1V2.2Z';
+
       function stopPlayback() {
         if (playTimer !== null) {
           window.clearInterval(playTimer);
           playTimer = null;
         }
         if (playBtn) {
-          playBtn.textContent = 'Play';
+          if (playLabel) playLabel.textContent = 'Play';
+          else playBtn.textContent = 'Play';
+          if (playPath) playPath.setAttribute('d', PLAY_PATH);
           playBtn.setAttribute('aria-pressed', 'false');
         }
       }
@@ -1354,7 +1387,9 @@
       function startPlayback() {
         if (currentSecond >= 300) render(0);
         if (playBtn) {
-          playBtn.textContent = 'Pause';
+          if (playLabel) playLabel.textContent = 'Pause';
+          else playBtn.textContent = 'Pause';
+          if (playPath) playPath.setAttribute('d', PAUSE_PATH);
           playBtn.setAttribute('aria-pressed', 'true');
         }
         playTimer = window.setInterval(function () {

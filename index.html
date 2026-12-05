@@ -89,6 +89,7 @@
       --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
       --date-w: 8.5rem;
+      --rail-w: 8.5rem;
       --note-w: 15.5rem;
       --gap: 2.25rem;
       --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -127,7 +128,9 @@
       text-size-adjust: 100%;
       background: var(--paper);
       scrollbar-color: var(--control-border) var(--paper);
+      scroll-behavior: smooth;
     }
+    section[id] { scroll-margin-top: 2.5rem; }
     body {
       margin: 0;
       background: var(--paper);
@@ -219,7 +222,8 @@
     }
     @media print {
       :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --control-border: #666666; --proof: #A8322D; }
-      .theme-toggle, .skip { display: none !important; }
+      .theme-toggle, .skip, .jump-nav, .side-rail, .copy-btn { display: none !important; }
+      a { text-decoration-color: #666666; }
     }
     /* @shared-base:end */
 
@@ -229,11 +233,16 @@
       margin: 0 auto;
       padding: 2.5rem var(--pad) 3.75rem;
     }
-    .home-row { padding-top: 1.85rem; }
+    .home-layout { display: block; }
+    .home-primary { min-width: 0; }
+    .side-rail { display: none; }
+    .home-row { padding-top: 2.25rem; }
     .home-row--first { padding-top: 0; }
-    .home-row--section { padding-top: 3.15rem; }
+    .home-row--section { padding-top: 3.35rem; }
+    .home-row--section + .home-row { padding-top: 1.55rem; }
+    .home-row--after-flagship { padding-top: 2.6rem; }
     .home-row--entry { padding-top: 1.45rem; }
-    .home-row--footer { padding-top: 3rem; }
+    .home-row--footer { padding-top: 3.15rem; }
     .home-row__main > :last-child { margin-bottom: 0; }
 
     .hang {
@@ -257,23 +266,40 @@
       font-weight: 500;
     }
 
+    .header-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .header-top .theme-toggle {
+      flex: none;
+      white-space: nowrap;
+      font: 400 0.875rem/1.4 var(--sans);
+    }
     .name {
-      font-size: 2.25rem;
+      font-size: 2rem;
       line-height: 1.14;
       letter-spacing: -0.015em;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0;
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 0.2rem 0.75rem;
+      gap: 0.15rem 0.65rem;
     }
     .name__alias {
       font: 400 0.96875rem/1.4 var(--sans);
       letter-spacing: 0;
       color: var(--ink-2);
     }
+    .name__sep {
+      color: var(--rule-strong);
+      margin-inline: 0.12em;
+    }
     .name__zh {
-      font-family: "Songti SC", "Noto Serif SC", "STSong", var(--serif);
+      font-family: "Noto Serif SC", "Songti SC", "PingFang SC", "Microsoft YaHei", var(--serif);
+      font-weight: 500;
       font-size: 1.02em;
     }
     .edu-line {
@@ -292,8 +318,8 @@
       font: 400 0.9375rem/1.5 var(--sans);
     }
     .jump-nav {
-      margin-top: 1.15rem;
-      padding-top: 0.8rem;
+      margin-top: 1.05rem;
+      padding-top: 0.72rem;
       border-top: 1px solid var(--rule);
       font: 400 0.84375rem/1.45 var(--sans);
       color: var(--ink-2);
@@ -302,11 +328,16 @@
       list-style: none;
       padding: 0;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem 1.15rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.35rem 1.05rem;
     }
+    .jump-nav ul::-webkit-scrollbar { display: none; }
+    .jump-nav li { flex: none; }
     .jump-nav a {
       text-decoration-color: transparent;
+      white-space: nowrap;
     }
     .jump-nav a:hover {
       color: var(--ink);
@@ -370,21 +401,16 @@
       align-items: center;
       gap: 0.65rem;
     }
-    .exhibit-bars {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 2px;
-      width: 18px;
+    .exhibit-glyph {
+      width: 22px;
+      height: 16px;
       flex: none;
-    }
-    .exhibit-bars span {
       display: block;
-      height: 2px;
-      background: var(--control-border);
     }
-    .exhibit-bars span:nth-child(1) { width: 100%; background: var(--proof); }
-    .exhibit-bars span:nth-child(2) { width: 68%; }
-    .exhibit-bars span:nth-child(3) { width: 84%; }
+    .exhibit-glyph .g-axis { stroke: var(--rule-strong); stroke-width: 1; }
+    .exhibit-glyph .g-bar { fill: var(--control-border); }
+    .exhibit-glyph .g-bar--ask1 { fill: var(--proof); }
+    .exhibit-glyph .g-bar--bid1 { fill: var(--ink); }
     .exhibit-invite__cta {
       font-size: 0.9375rem;
       font-weight: 500;
@@ -395,14 +421,47 @@
     .exhibit-invite__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
     .exhibit-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
-    .live-url {
-      margin: 0.05rem 0 0.55rem;
+    .summary-invite {
+      margin: 0.6rem 0 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 1rem;
       font-family: var(--sans);
     }
-    .live-url a {
-      font-size: 1.03125rem;
+    .summary-invite__cta {
+      font-size: 0.90625rem;
       font-weight: 500;
-      line-height: 1.4;
+      color: var(--ink);
+      text-decoration-color: var(--proof);
+      text-decoration-thickness: 1.5px;
+    }
+    .summary-invite__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
+    .summary-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+    .live-url {
+      margin: 0.05rem 0 0.55rem;
+      font: 400 0.8125rem/1.45 var(--sans);
+      color: var(--ink-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 0.45rem;
+    }
+    .live-url__tag {
+      color: var(--ink-2);
+    }
+    .live-url__sep {
+      color: var(--rule-strong);
+    }
+    .live-url a {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--ink);
       overflow-wrap: anywhere;
     }
 
@@ -481,6 +540,9 @@
       color: var(--ink-2);
       margin-top: 0.08rem;
     }
+    .bg-role--sub {
+      margin-top: 0.06rem;
+    }
     .bg-detail {
       margin: 0;
       max-width: 64ch;
@@ -500,6 +562,7 @@
     }
 
     @media (min-width: 40em) {
+      .name { font-size: 2.25rem; }
       .split {
         display: grid;
         grid-template-columns: 5.5rem minmax(0, 1fr);
@@ -516,6 +579,13 @@
       }
       .bg-role::before {
         content: " — ";
+      }
+      .bg-role--sub {
+        display: block;
+        margin-top: 0.06rem;
+      }
+      .bg-role--sub::before {
+        content: none;
       }
     }
     @media (min-width: 56em) {
@@ -553,34 +623,139 @@
         border-top: 1px solid var(--rule);
       }
     }
+    @media (min-width: 74em) {
+      .home-sheet {
+        max-width: calc(var(--date-w) + 64ch + var(--rail-w) + 2 * var(--gap) + 2 * var(--pad));
+        padding: 4.25rem var(--pad) 4.25rem;
+      }
+      .home-layout {
+        display: grid;
+        grid-template-columns: var(--date-w) minmax(0, 64ch) var(--rail-w);
+        column-gap: var(--gap);
+        align-items: start;
+      }
+      .home-primary {
+        grid-column: 1 / 3;
+      }
+      .jump-nav { display: none; }
+      .side-rail {
+        display: block;
+        grid-column: 3;
+        grid-row: 1;
+        position: sticky;
+        top: 4.25rem;
+        padding: 0.35rem 0 0 1rem;
+        border-left: 1px solid var(--rule);
+        font-family: var(--sans);
+      }
+      .rail-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .rail-list li { margin: 0; }
+      .rail-link {
+        display: block;
+        position: relative;
+        padding: 0.24rem 0;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--ink-2);
+        text-decoration: none;
+        transition: color var(--t);
+      }
+      .rail-link:hover {
+        color: var(--ink);
+      }
+      .rail-link.is-active {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .rail-link.is-active::before {
+        content: "";
+        position: absolute;
+        left: calc(-1rem - 1.5px);
+        top: 0.32rem;
+        bottom: 0.32rem;
+        width: 2px;
+        background: var(--proof);
+      }
+      .rail-sep {
+        width: 2.25rem;
+        border: 0;
+        border-top: 1px solid var(--rule);
+        margin: 0.78rem 0 0.65rem;
+      }
+      .rail-page {
+        display: block;
+        padding: 0.22rem 0;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--ink-2);
+        text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+        transition: color var(--t), text-decoration-color var(--t);
+      }
+      .rail-page:hover {
+        color: var(--ink);
+        text-decoration-color: currentColor;
+      }
+      .rail-top {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32em;
+        margin-top: 0.75rem;
+        padding: 0.18rem 0;
+        font-size: 0.78125rem;
+        line-height: 1.4;
+        color: var(--ink-2);
+        text-decoration: none;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--t), color var(--t);
+      }
+      .rail-top.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .rail-top:hover { color: var(--ink); }
+      .rail-top svg { width: 0.85em; height: 0.85em; flex: none; }
+    }
+    @media print {
+      .home-sheet { padding: 0; max-width: none; }
+      .home-row, .findings, .exhibit-invite, .summary-invite, .cli-wrap { break-inside: avoid; }
+    }
   </style>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#work">Skip to selected work</a>
 
   <div class="home-sheet">
+    <div class="home-layout">
+      <div class="home-primary">
 
     <!-- =============================================================== -->
     <header>
       <div class="home-row home-row--first home-row--align-top">
         <div class="home-row__main">
-          <h1 class="name">Menger Wen <span class="name__alias">Jie Wen / <span class="name__zh" lang="zh-Hans">文杰</span></span></h1>
-          <p>I build quantitative research systems in C++ and Python, study empirical asset pricing and language-model interpretability, and ship local-first AI and web tools I use every day. Currently on a gap year from CUHK-Shenzhen for full-time market microstructure research in&nbsp;Shanghai.</p>
+          <div class="header-top">
+            <h1 class="name">Menger Wen <span class="name__alias">Jie Wen <span class="name__sep" aria-hidden="true">/</span> <span class="name__zh" lang="zh-Hans">文杰</span></span></h1>
+            <button class="theme-toggle" type="button" hidden>Dark mode</button>
+          </div>
+          <p>I build quantitative research systems in C++ and Python, study empirical asset pricing and language-model interpretability, and ship local-first AI and web tools I use every day. Currently on a gap year for full-time market microstructure research in&nbsp;Shanghai.</p>
           <p class="edu-line">CUHK-Shenzhen, Financial Engineering ’28; UC Berkeley, Fall&nbsp;2025</p>
           <ul class="links" aria-label="Primary links">
             <li><a href="https://github.com/MengerWen" rel="me">GitHub</a></li>
             <li><a href="https://x.com/MengerWen" rel="me">X</a></li>
             <li><a href="https://www.linkedin.com/in/wen-jie" rel="me">LinkedIn</a></li>
             <li><a href="mailto:mengerwenjie@gmail.com">Email</a></li>
-            <li><button class="theme-toggle" type="button" hidden>Dark mode</button></li>
           </ul>
           <nav class="jump-nav" aria-label="Page sections">
             <ul>
-              <li><a href="#work">Selected work</a></li>
+              <li><a href="#work">Work</a></li>
               <li><a href="#research">Research</a></li>
               <li><a href="#experience">Experience</a></li>
               <li><a href="#education">Education</a></li>
-              <li><a href="#beyond">Beyond work</a></li>
+              <li><a href="#beyond">Beyond</a></li>
             </ul>
           </nav>
         </div>
@@ -605,10 +780,20 @@
             <p>A native C++ <a href="https://doris.apache.org/">Apache Doris</a> streaming gateway and exchange-rule-verified SZSE/SSE tick order-book replay engine built during my quantitative research internship at GROW Investment Group. Covers <span class="num">601</span> trading days (~<span class="num">1.72M</span> SZSE stock-days), <span class="num">328–344</span> cross-sectional behavioral factors computed strictly from <span class="num">09:30–09:35</span> observable ticks, two-pass frozen calibration, <span class="num">15</span>-fold causal LightGBM evaluation, and <span class="num">5,596</span> passing regression&nbsp;tests.</p>
             <div class="exhibit-invite">
               <span class="exhibit-invite__lead">
-                <span class="exhibit-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <svg class="exhibit-glyph" viewBox="0 0 22 16" aria-hidden="true">
+                  <line class="g-axis" x1="11" y1="1" x2="11" y2="15"/>
+                  <rect class="g-bar g-bar--bid1" x="3" y="2" width="6.5" height="2"/>
+                  <rect class="g-bar" x="5" y="5.5" width="4.5" height="2"/>
+                  <rect class="g-bar" x="1" y="9" width="8.5" height="2"/>
+                  <rect class="g-bar" x="4" y="12.5" width="5.5" height="2"/>
+                  <rect class="g-bar g-bar--ask1" x="12.5" y="2" width="4.5" height="2"/>
+                  <rect class="g-bar" x="12.5" y="5.5" width="7.5" height="2"/>
+                  <rect class="g-bar" x="12.5" y="9" width="5.5" height="2"/>
+                  <rect class="g-bar" x="12.5" y="12.5" width="8.5" height="2"/>
+                </svg>
                 <a class="exhibit-invite__cta" href="l2-window/">Open interactive case study</a>
               </span>
-              <span class="exhibit-invite__spec">09:30:00–09:35:00 replay &amp; 5 engineering notes</span>
+              <span class="exhibit-invite__spec">09:30:00–09:35:00 replay &amp; 6 engineering notes</span>
             </div>
             <ul class="entry-links">
               <li class="repo-public"><a href="https://github.com/MengerWen/sirui-quant-research">Public repository</a></li>
@@ -621,8 +806,8 @@
         </article>
 
         <!-- 2. Active AI Tooling (end: Present; started 2026-10) -->
-        <article class="home-row home-row--align-top">
-          <p class="hang"><span>2026-10–Present</span><span class="hang__sub">Active · AI tooling</span></p>
+        <article class="home-row home-row--after-flagship home-row--align-top">
+          <p class="hang"><span>2026-10–Present</span><span class="hang__sub">Active</span><span class="hang__sub">AI tooling</span></p>
           <div class="home-row__main">
             <h3 class="h-entry">Local-First AI Workflows</h3>
             <p>Personal knowledge and AI-agent tooling built for daily work: Cloudflare Workers, D1, and R2 for low-latency sync and structured storage, <a href="https://modelcontextprotocol.io/">Model Context Protocol (MCP)</a> servers for tool access, local Whisper transcription for voice capture, and Playwright suites for end-to-end&nbsp;verification.</p>
@@ -638,7 +823,7 @@
           <div class="home-row__main">
             <h3 class="h-entry"><a href="https://online-budget-ledger.vercel.app">Online Budget Ledger</a></h3>
             <p class="live-url">
-              <a href="https://online-budget-ledger.vercel.app">online-budget-ledger.vercel.app</a>
+              <span class="live-url__tag">Live app</span><span class="live-url__sep" aria-hidden="true">·</span><a href="https://online-budget-ledger.vercel.app">online-budget-ledger.vercel.app</a>
             </p>
             <p>Online-first personal finance and parallel multi-tier budget tracker built with React 18, TypeScript, Vite, Recharts, and Supabase. Enforces per-user Postgres Row Level Security (<code>auth.uid() = user_id</code>), lunar and Gregorian monthly analytics, meal-level logging, JSON export/merge import, and a Vitest&nbsp;suite.</p>
             <ul class="entry-links">
@@ -727,20 +912,23 @@
             <p>CS 182 research project with Hongyi Chen, Yubo Fan, and Tianhao Qian (published as Jie Wen; supervised by <a href="https://www2.eecs.berkeley.edu/Faculty/Homepages/sahai.html">Prof. Anant Sahai</a> &amp; <a href="https://gireejar.github.io/">Prof. Gireeja Ranade</a>). Built a <span class="num">100</span>-pair factual editing benchmark on <a href="https://github.com/EleutherAI/pythia">EleutherAI Pythia</a> models and implemented neuron-level <a href="https://arxiv.org/abs/2503.01090">FiNE</a> and mixed-precision rank-one <a href="https://arxiv.org/abs/2202.05262">ROME</a> editors on <code>Pythia-6.9B</code>, showing that neuron-level editing is not automatically more local than layer-level&nbsp;updates.</p>
             <dl class="findings" aria-label="Key empirical findings">
               <div class="findings__item">
-                <dt>FiNE collateral drop (high / low)</dt>
+                <dt>FiNE drop (high / low)</dt>
                 <dd>88.5% / 77.2%</dd>
               </div>
               <div class="findings__item">
-                <dt>ROME drop (high / low)</dt>
-                <dd>65.8% / 21.0% (<span style="white-space:nowrap">p = 3.3 × 10<sup>−5</sup></span>)</dd>
+                <dt>ROME drop (<span style="white-space:nowrap">p = 3.3 × 10<sup>−5</sup></span>)</dt>
+                <dd>65.8% / 21.0%</dd>
               </div>
               <div class="findings__item">
                 <dt>Cross-scale overlap (70M–1B)</dt>
-                <dd>Pearson r ≥ 0.75</dd>
+                <dd>Pearson r ≥ 0.76</dd>
               </div>
             </dl>
+            <div class="summary-invite">
+              <a class="summary-invite__cta" href="polysemanticity-editing/">Open research summary</a>
+              <span class="summary-invite__spec">Pythia-6.9B tables, Top-K ablation &amp; 24-pp. PDF</span>
+            </div>
             <ul class="entry-links">
-              <li><a class="entry-links__primary" href="polysemanticity-editing/">Open research summary</a></li>
               <li><a href="papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">Full paper (PDF, 24 pp.)</a></li>
             </ul>
           </div>
@@ -791,7 +979,7 @@
         <div class="home-row home-row--entry home-row--align-top">
           <p class="hang"><span>2023-09–2028-06</span></p>
           <div class="home-row__main">
-            <p class="bg-head"><span class="bg-title"><a href="https://www.cuhk.edu.cn/en">The Chinese University of Hong Kong, Shenzhen</a></span><span class="bg-role">B.Sc. Financial Engineering (Quant Finance)</span></p>
+            <p class="bg-head"><span class="bg-title"><a href="https://www.cuhk.edu.cn/en">The Chinese University of Hong Kong, Shenzhen</a></span><span class="bg-role bg-role--sub">B.Sc. Financial Engineering (Quant Finance)</span></p>
             <p class="bg-detail">Bowen Scholarship (top <span class="num">0.05%</span> in Zhejiang Province); Dean’s List (<span class="num">2023–24</span>, <span class="num">2024–25</span>).</p>
           </div>
         </div>
@@ -842,6 +1030,26 @@
       </div>
     </footer>
 
+      </div><!-- /.home-primary -->
+
+      <aside class="side-rail" aria-label="On this page">
+        <nav aria-label="Page sections">
+          <ul class="rail-list">
+            <li><a class="rail-link is-active" href="#work" aria-current="location">Selected work</a></li>
+            <li><a class="rail-link" href="#research">Research</a></li>
+            <li><a class="rail-link" href="#experience">Experience</a></li>
+            <li><a class="rail-link" href="#education">Education</a></li>
+            <li><a class="rail-link" href="#beyond">Beyond work</a></li>
+          </ul>
+          <hr class="rail-sep" aria-hidden="true">
+          <ul class="rail-list" aria-label="Deep-dive pages">
+            <li><a class="rail-page" href="l2-window/">L2 case study</a></li>
+            <li><a class="rail-page" href="polysemanticity-editing/">CS 182 summary</a></li>
+          </ul>
+          <a class="rail-top" href="#top"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5M4 7.5L8 3.5l4 4"/></svg><span>Top</span></a>
+        </nav>
+      </aside>
+    </div><!-- /.home-layout -->
   </div>
 
   <script>
@@ -884,6 +1092,58 @@
             });
           })(copyBtns[i]);
         }
+      }
+
+      var railLinks = [].slice.call(document.querySelectorAll('.side-rail .rail-link[href^="#"]'));
+      var railTop = document.querySelector('.side-rail .rail-top');
+      if (railLinks.length) {
+        var targets = railLinks.map(function (link) {
+          var id = link.getAttribute('href').slice(1);
+          return { link: link, el: document.getElementById(id) };
+        }).filter(function (item) { return item.el; });
+
+        var activeLink = null;
+        function setActive(next) {
+          if (activeLink === next) return;
+          for (var j = 0; j < targets.length; j++) {
+            var isCurrent = targets[j].link === next;
+            targets[j].link.classList.toggle('is-active', isCurrent);
+            if (isCurrent) targets[j].link.setAttribute('aria-current', 'location');
+            else targets[j].link.removeAttribute('aria-current');
+          }
+          activeLink = next;
+        }
+
+        var rafId = 0;
+        function updateRail() {
+          rafId = 0;
+          if (!targets.length) return;
+          var scrollY = window.scrollY || window.pageYOffset || 0;
+          if (railTop) railTop.classList.toggle('is-visible', scrollY > 320);
+
+          var nearBottom = (window.innerHeight + scrollY) >= (document.documentElement.scrollHeight - 24);
+          if (nearBottom) {
+            setActive(targets[targets.length - 1].link);
+            return;
+          }
+
+          var threshold = Math.min(180, window.innerHeight * 0.25);
+          var chosen = targets[0].link;
+          for (var k = 0; k < targets.length; k++) {
+            if (targets[k].el.getBoundingClientRect().top <= threshold) {
+              chosen = targets[k].link;
+            }
+          }
+          setActive(chosen);
+        }
+
+        function onScroll() {
+          if (!rafId) rafId = window.requestAnimationFrame(updateRail);
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        updateRail();
       }
     })();
   </script>
