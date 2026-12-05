@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Five-Minute Window — Menger Wen</title>
+  <meta name="description" content="Interactive synthetic 09:30–09:35 China A-share Level-2 order-book replay and research ledger by Menger Wen.">
+  <link rel="canonical" href="https://mengerwen.github.io/l2-window/">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Five-Minute Window — Menger Wen">
+  <meta property="og:description" content="Interactive synthetic 09:30–09:35 China A-share Level-2 order-book replay and research ledger.">
+  <meta property="og:url" content="https://mengerwen.github.io/l2-window/">
+  <meta property="og:image" content="https://mengerwen.github.io/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Five-Minute Window — Menger Wen">
+  <meta name="twitter:description" content="Interactive synthetic 09:30–09:35 China A-share Level-2 order-book replay and research ledger.">
+  <meta name="twitter:image" content="https://mengerwen.github.io/og-card.png">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F2F4F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161C22" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="../assets/fonts/stix-two-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        var t = localStorage.getItem('mw-theme');
+        if (t === 'dark' || t === 'light') d.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <style>
+    /* @shared-base:start */
+    :root {
+      color-scheme: light;
+      --paper: #F2F4F3;
+      --surface-elevated: #FAFBFB;
+      --surface-subtle: #E7ECEA;
+      --ink: #1D2733;
+      --ink-2: #4F5B66;
+      --rule: #C9D2CE;
+      --rule-strong: #9BA7A2;
+      --proof: #A8322D;
+      --selection: #DCE5E1;
+
+      --serif: "STIX Two Text", Charter, "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --date-w: 8.5rem;
+      --note-w: 15.5rem;
+      --gap: 2.25rem;
+      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #161C22;
+      --surface-elevated: #1B2229;
+      --surface-subtle: #232C35;
+      --ink: #DDE3E7;
+      --ink-2: #9AA6B0;
+      --rule: #2E3943;
+      --rule-strong: #4A5865;
+      --proof: #E0786F;
+      --selection: #2C3A46;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --paper: #161C22;
+        --surface-elevated: #1B2229;
+        --surface-subtle: #232C35;
+        --ink: #DDE3E7;
+        --ink-2: #9AA6B0;
+        --rule: #2E3943;
+        --rule-strong: #4A5865;
+        --proof: #E0786F;
+        --selection: #2C3A46;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      background: var(--paper);
+      scrollbar-color: var(--rule-strong) var(--paper);
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.15625rem;
+      line-height: 1.58;
+      font-kerning: normal;
+      font-variant-numeric: lining-nums;
+      caret-color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: var(--selection); color: var(--ink); }
+    p { margin: 0 0 0.72em; text-wrap: pretty; }
+    h1, h2, h3 { margin: 0; font-weight: 600; color: var(--ink); text-wrap: balance; }
+    ul, ol, dl, figure { margin: 0; }
+    code { font-family: var(--mono); font-size: 0.82em; overflow-wrap: anywhere; }
+    .num, time, .hang, .metric, .note, .ref, .steps li::marker { font-variant-numeric: tabular-nums lining-nums; }
+    a {
+      color: inherit;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--ink-2);
+      text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+      transition: text-decoration-color var(--t);
+    }
+    a:hover { text-decoration-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 1px; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0.75rem;
+      font: 500 0.9375rem/1.4 var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--rule-strong);
+    }
+    .skip:focus { left: 1rem; z-index: 10; }
+    .quiet { color: var(--ink-2); }
+    .repo-private { display: none; }
+    [data-repo="private"] .repo-public { display: none; }
+    [data-repo="private"] .repo-private { display: inline; }
+    .theme-toggle {
+      font: inherit;
+      color: var(--ink-2);
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--rule-strong);
+      transition: color var(--t), text-decoration-color var(--t);
+    }
+    .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+    @media print {
+      :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --proof: #A8322D; }
+      .theme-toggle, .skip { display: none !important; }
+    }
+    /* @shared-base:end */
+
+    /* ======================================================================
+       Page-specific styles: /l2-window/
+       ====================================================================== */
+
+    .case-page {
+      --pad: 1.25rem;
+      max-width: calc(64rem + 2 * var(--pad));
+      margin: 0 auto;
+      padding: 2rem var(--pad) 4rem;
+    }
+
+    .case-nav {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--rule);
+      font: 400 0.9375rem/1.4 var(--sans);
+    }
+
+    .case-nav__back { font-weight: 500; text-decoration: none; }
+    .case-nav__back:hover { text-decoration: underline; }
+
+    .case-header {
+      padding: 2.25rem 0 2rem;
+      max-width: 64ch;
+    }
+
+    .case-header h1 {
+      font-size: clamp(1.85rem, 3.2vw, 2.35rem);
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.85rem;
+    }
+
+    .case-meta {
+      margin: 0 0 0.9rem;
+      font: 400 0.90625rem/1.45 var(--sans);
+      color: var(--ink-2);
+    }
+
+    /* ---------------- Interactive 09:30–09:35 Instrument ---------------- */
+    .replay { margin: 0 0 3.25rem; }
+
+    .replay-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .replay-heading h2 {
+      font-size: 1.375rem;
+      line-height: 1.25;
+      letter-spacing: -0.012em;
+    }
+
+    .replay-heading p {
+      margin: 0;
+      font: 400 0.875rem/1.4 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .instrument {
+      --price-up: #B82536;
+      --price-down: #117548;
+      --depth-fill: #DFE6E3;
+      --cell-flash: #DCE6E2;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule-strong);
+      font-family: var(--sans);
+      min-width: 0;
+    }
+
+    :root[data-theme="dark"] .instrument {
+      --price-up: #FF8E99;
+      --price-down: #6ED1A2;
+      --depth-fill: #2B3640;
+      --cell-flash: #263440;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .instrument {
+        --price-up: #FF8E99;
+        --price-down: #6ED1A2;
+        --depth-fill: #2B3640;
+        --cell-flash: #263440;
+      }
+    }
+
+    .controls { padding: 0.95rem 1.2rem 0.8rem; }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .controls-top label { font-size: 0.875rem; color: var(--ink-2); }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .play-btn {
+      font: 500 0.8125rem/1 var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      padding: 0.42rem 0.72rem;
+      min-width: 4.5rem;
+      cursor: pointer;
+      transition: background-color var(--t), border-color var(--t), color var(--t);
+    }
+
+    .play-btn:hover { background: var(--surface-subtle); border-color: var(--ink); }
+    .play-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .play-btn:disabled { cursor: default; opacity: 0.55; }
+
+    .replay-time { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .clock {
+      color: var(--ink);
+      font-size: 1.45rem;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .range-wrap { position: relative; margin: 0.15rem 0 0.25rem; }
+
+    .scrubber {
+      display: block;
+      width: 100%;
+      height: 38px;
+      padding: 0;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      accent-color: var(--ink);
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    .scrubber:disabled { cursor: default; opacity: 1; }
+    .scrubber::-webkit-slider-runnable-track { height: 2px; background: var(--rule-strong); }
+    .scrubber::-moz-range-track { height: 2px; background: var(--rule-strong); }
+
+    .scrubber::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -8px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--surface-elevated);
+    }
+
+    .scrubber::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--surface-elevated);
+    }
+
+    .range-marks {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+      left: 9px;
+      right: 9px;
+      top: 24px;
+      height: 6px;
+    }
+
+    .range-marks span {
+      position: absolute;
+      left: var(--mark);
+      width: 1px;
+      height: 6px;
+      background: var(--rule-strong);
+    }
+
+    .landmarks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+    }
+    @media (max-width: 51.99em) {
+      .landmark[data-second="300"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        min-height: 38px;
+      }
+    }
+
+    .landmark {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 2px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 9px;
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      font: 400 0.8125rem/1.22 var(--sans);
+      cursor: pointer;
+    }
+
+    .landmark:disabled { cursor: default; }
+    .landmark .replay-time { font-size: 0.78125rem; color: var(--ink); white-space: nowrap; }
+    .landmark .landmark-name { color: var(--ink-2); }
+
+    .landmark[aria-pressed="true"] {
+      border-color: var(--rule-strong);
+      background: var(--surface-subtle);
+    }
+
+    .landmark[aria-pressed="true"] .landmark-name { color: var(--ink); font-weight: 500; }
+    .landmark:enabled:hover { background: var(--surface-subtle); }
+
+    @media (min-width: 52em) {
+      .range-marks { display: block; }
+      .landmarks {
+        display: block;
+        position: relative;
+        height: 48px;
+        margin-inline: 9px;
+      }
+      .landmark {
+        position: absolute;
+        top: 0;
+        left: var(--mark);
+        transform: translateX(-50%);
+        border-color: transparent;
+        align-items: center;
+        text-align: center;
+        padding-inline: 11px;
+      }
+      .landmark[data-second="0"] { --mark: 0%; transform: none; align-items: flex-start; text-align: left; }
+      .landmark[data-second="67"] { --mark: 22.3333%; }
+      .landmark[data-second="138"] { --mark: 46%; }
+      .landmark[data-second="225"] { --mark: 75%; }
+      .landmark[data-second="300"] { --mark: 100%; transform: translateX(-100%); align-items: flex-end; text-align: right; }
+    }
+
+    .static-note { margin-top: 6px; font-size: 0.8125rem; color: var(--ink-2); }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      border-top: 1px solid var(--rule);
+    }
+
+    .panel { min-width: 0; padding: 1rem 1.2rem 0.85rem; }
+    .panel + .panel { border-left: 1px solid var(--rule); }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .panel-head h3 {
+      font-family: var(--sans);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-meta {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      text-align: right;
+    }
+
+    .book, .tape {
+      width: 100%;
+      table-layout: fixed;
+      border-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .book thead th, .tape thead th {
+      padding: 0 4px 7px;
+      border-bottom: 1px solid var(--rule);
+      font: 400 0.75rem/1.25 var(--sans);
+      color: var(--ink-2);
+      text-align: right;
+    }
+
+    .book col.quantity { width: 27%; }
+    .book col.quote { width: 18%; }
+    .book col.level { width: 10%; }
+    .book thead th:nth-child(2), .book thead th:nth-child(3), .book thead th:nth-child(4) { text-align: center; }
+    .book thead th:last-child { text-align: left; }
+
+    .book tbody td, .book tbody th {
+      height: 39px;
+      padding: 0 4px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--condensed);
+      font-weight: 500;
+      font-size: 1.03125rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      text-align: center;
+      position: relative;
+      transition: background-color 180ms ease-out;
+    }
+
+    .book tbody th { font: 400 0.75rem/1.2 var(--sans); color: var(--ink-2); }
+    .book tbody tr:last-child td, .book tbody tr:last-child th { border-bottom-color: transparent; }
+    .book td.depth { color: var(--ink); padding-inline: 6px; }
+    .book td.bid-depth { text-align: right; }
+    .book td.ask-depth { text-align: left; }
+    .book td.is-changed { background: var(--cell-flash); }
+
+    .depth-bar {
+      position: absolute;
+      inset-block: 7px;
+      width: var(--depth);
+      background: var(--depth-fill);
+      pointer-events: none;
+    }
+
+    .bid-depth .depth-bar { right: 0; }
+    .ask-depth .depth-bar { left: 0; }
+    .depth-value { position: relative; }
+
+    .instrument .price-up { color: var(--price-up); }
+    .instrument .price-down { color: var(--price-down); }
+    .instrument .price-flat { color: var(--ink); }
+
+    .tape col.timestamp { width: 24%; }
+    .tape col.event { width: 40%; }
+    .tape col.trade-price { width: 16%; }
+    .tape col.trade-size { width: 20%; }
+    .tape thead th:first-child, .tape thead th:nth-child(2) { text-align: left; }
+
+    .tape tbody td {
+      height: 28px;
+      padding: 4px;
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+      font: 400 0.875rem/1.24 var(--sans);
+      vertical-align: middle;
+      text-align: right;
+    }
+
+    .tape tbody td:first-child { border-left: 1px solid transparent; text-align: left; }
+    .tape tbody td:last-child { border-right: 1px solid transparent; }
+    .tape tbody td:nth-child(2) { text-align: left; }
+    .tape tbody td:nth-child(n+3) { font-family: var(--condensed); font-size: 0.96875rem; font-weight: 500; white-space: nowrap; }
+    .tape .replay-time { font-size: 0.75rem; white-space: nowrap; color: var(--ink-2); }
+
+    .tape tr.pattern td { background: var(--surface-subtle); }
+    .tape tr.pattern td:first-child { border-left-color: var(--rule-strong); }
+    .tape tr.pattern td:last-child { border-right-color: var(--rule-strong); }
+    .tape tr.pattern-start td { border-top-color: var(--rule-strong); }
+    .tape tr.pattern-end td { border-bottom-color: var(--rule-strong); }
+
+    .panel-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.35rem 0.9rem;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.75rem;
+      line-height: 1.35;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-foot strong { color: var(--ink); font-weight: 500; }
+
+    .observation {
+      padding: 0.85rem 1.2rem;
+      border-top: 1px solid var(--rule);
+      font-size: 0.875rem;
+      line-height: 1.48;
+      min-height: 66px;
+    }
+
+    .observation p { margin: 0; max-width: 62ch; }
+    .observation strong { font-weight: 600; color: var(--ink); }
+
+    .replay figcaption {
+      margin-top: 0.6rem;
+      max-width: 62ch;
+      font: 400 0.8125rem/1.5 var(--sans);
+      color: var(--ink-2);
+    }
+
+    /* ---------------- Research Ledger with 5 Provenance Notes ---------------- */
+    .notes-hint {
+      display: none;
+      margin: 0 0 1.25rem;
+      font: 400 0.84375rem/1.45 var(--sans);
+      color: var(--ink-2);
+    }
+    .notes-hint__mark { color: var(--proof); font-weight: 600; }
+
+    .case-ledger { position: relative; padding-top: 0.5rem; }
+    .ledger-row { padding-top: 2rem; }
+    .ledger-row:first-child { padding-top: 0; }
+    .ledger-row__main > :last-child { margin-bottom: 0; }
+
+    .h-sub { font-size: 1.25rem; line-height: 1.32; margin-bottom: 0.55rem; }
+
+    .steps { padding-left: 1.45em; margin-bottom: 0.75em; }
+    .steps li { padding-left: 0.2em; margin-bottom: 0.45em; text-wrap: pretty; }
+    .steps li::marker { color: var(--ink-2); }
+
+    .metric {
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-decoration-color: transparent;
+      text-underline-offset: 0.22em;
+      text-decoration-skip-ink: none;
+      transition: text-decoration-color var(--t);
+    }
+    .metric.is-active { text-decoration-color: var(--proof); }
+
+    sup.mark { font-size: inherit; line-height: 0; vertical-align: baseline; }
+
+    .ref {
+      position: relative;
+      top: -0.58em;
+      margin-left: 0.1em;
+      padding: 0 0.12em;
+      font: 500 0.62em/0 var(--sans);
+      color: var(--proof);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .ref::after { content: ""; position: absolute; inset: -0.7em -0.5em; }
+    .ref.is-active { font-weight: 600; }
+
+    .note {
+      position: relative;
+      font: 400 0.84375rem/1.46 var(--sans);
+      color: var(--ink-2);
+      transition: color var(--t);
+    }
+
+    .note p { margin: 0; text-wrap: auto; }
+    .note.is-active { color: var(--ink); }
+    .note__head { color: var(--ink); font-weight: 500; margin-bottom: 0.12rem !important; }
+    .note__num { color: var(--proof); margin-right: 0.45em; }
+    .note__body { margin: 0 0 1rem; transition: border-color var(--t); }
+
+    @media (max-width: 63.99em) {
+      .js .notes-hint { display: block; }
+      .note__body {
+        border-left: 1px solid var(--rule);
+        padding: 0.35rem 0 0.35rem 1rem;
+        margin: 0.5rem 0 0.85rem;
+      }
+      .js .note {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows var(--t), color var(--t);
+      }
+      .js .note.is-open { grid-template-rows: 1fr; }
+      .js .note__inner { min-height: 0; overflow: hidden; }
+      .note.is-active .note__body { border-left-color: var(--proof); }
+    }
+
+    @media (min-width: 64em) {
+      .case-page { --pad: 2rem; padding-top: 2.5rem; }
+
+      .case-ledger::before {
+        content: "";
+        position: absolute;
+        top: 0.35rem;
+        bottom: 0;
+        right: calc(var(--note-w) + var(--gap) / 2);
+        width: 1px;
+        background: var(--rule);
+      }
+
+      .ledger-row {
+        display: grid;
+        grid-template-columns: minmax(0, 64ch) var(--note-w);
+        justify-content: space-between;
+        column-gap: var(--gap);
+        align-items: start;
+      }
+
+      .ledger-row__main { grid-column: 1; min-width: 0; }
+      .ledger-row__notes { grid-column: 2; }
+      .note__body { margin: 0 0 1rem; }
+
+      .note::before {
+        content: "";
+        position: absolute;
+        top: 0.15rem;
+        bottom: 0.15rem;
+        left: calc(var(--gap) / -2);
+        width: 1px;
+        background: transparent;
+        transition: background-color var(--t);
+      }
+
+      .note.is-active::before { background: var(--proof); }
+
+      .js .note {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--note-w);
+      }
+
+      .js .note__body { margin: 0; }
+    }
+
+    .case-foot {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem 2rem;
+      font: 400 0.875rem/1.5 var(--sans);
+      color: var(--ink-2);
+    }
+
+    @media (max-width: 50em) {
+      .panels { grid-template-columns: minmax(0, 1fr); }
+      .panel + .panel { border-left: 0; border-top: 1px solid var(--rule); }
+    }
+
+    @media (max-width: 34em) {
+      .controls { padding: 0.75rem 0.75rem 0.7rem; }
+      .panel { padding: 0.85rem 0.75rem 0.75rem; }
+      .observation { padding: 0.8rem 0.75rem; min-height: 0; }
+      .landmark { padding: 6px 8px; font-size: 0.78125rem; }
+      .landmark .replay-time { font-size: 0.75rem; }
+      .book thead th, .tape thead th { padding-inline: 3px; font-size: 0.6875rem; }
+      .book tbody td, .book tbody th { padding-inline: 3px; font-size: 0.9375rem; }
+      .tape col.timestamp { width: 25%; }
+      .tape col.event { width: 38%; }
+      .tape col.trade-price { width: 17%; }
+      .tape col.trade-size { width: 20%; }
+      .tape tbody td { padding-inline: 3px; font-size: 0.8125rem; }
+      .tape tbody td:nth-child(n+3) { font-size: 0.90625rem; }
+      .tape .replay-time { font-size: 0.6875rem; }
+    }
+
+    @media print {
+      .case-ledger::before { display: none !important; }
+      .js .note { position: static !important; width: auto !important; display: block !important; }
+      .js .note__inner { overflow: visible !important; }
+      .play-btn, .notes-hint { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#replay-heading">Skip to interactive replay</a>
+
+  <div class="case-page">
+
+    <nav class="case-nav" aria-label="Breadcrumb">
+      <a class="case-nav__back" href="../">← Menger Wen</a>
+      <button class="theme-toggle" type="button" hidden>Dark mode</button>
+    </nav>
+
+    <header class="case-header">
+      <h1>Algorithmic-order attention in China A-share Level-2 data</h1>
+      <p class="case-meta">GROW Investment Group, 2026-06–Present; updated <time datetime="2026-12-05">2026-12-05</time></p>
+      <p>This research system turns the opening five minutes of continuous China A-share trading into cross-sectional behavioral factors describing how algorithmic orders draw attention, then evaluates those factors causally out of&nbsp;sample.</p>
+    </header>
+
+    <main id="content" data-repo="public">
+
+      <!-- ============================================================= -->
+      <figure class="replay" aria-labelledby="replay-heading" aria-describedby="replay-caption">
+        <div class="replay-heading">
+          <h2 id="replay-heading">The five-minute window</h2>
+          <p id="scrub-instruction">Drag the timeline, press Play, or choose a landmark.</p>
+        </div>
+        <div class="instrument">
+          <div class="controls">
+            <div class="controls-top">
+              <label for="scrubber">Synthetic replay time</label>
+              <div class="controls-right">
+                <button type="button" class="play-btn" id="play-toggle" aria-pressed="false" disabled>Play</button>
+                <output class="clock replay-time" id="clock" for="scrubber">09:30:00</output>
+              </div>
+            </div>
+            <div class="range-wrap">
+              <input class="scrubber" id="scrubber" type="range" min="0" max="300" step="1" value="0" aria-label="Opening-window replay time from 09:30:00 to 09:35:00" aria-valuetext="09:30:00" aria-describedby="scrub-instruction" disabled>
+              <div class="range-marks" aria-hidden="true">
+                <span style="--mark:0%"></span><span style="--mark:22.3333%"></span><span style="--mark:46%"></span><span style="--mark:75%"></span><span style="--mark:100%"></span>
+              </div>
+            </div>
+            <div class="landmarks" role="group" aria-label="Replay landmarks">
+              <button type="button" class="landmark" data-second="0" aria-pressed="true" disabled><span class="replay-time">09:30:00</span><span class="landmark-name">Open</span></button>
+              <button type="button" class="landmark" data-second="67" aria-pressed="false" disabled><span class="replay-time">09:31:07</span><span class="landmark-name">Burst</span></button>
+              <button type="button" class="landmark" data-second="138" aria-pressed="false" disabled><span class="replay-time">09:32:18</span><span class="landmark-name">Cancel / replenish</span></button>
+              <button type="button" class="landmark" data-second="225" aria-pressed="false" disabled><span class="replay-time">09:33:45</span><span class="landmark-name">Rebalance</span></button>
+              <button type="button" class="landmark" data-second="300" aria-pressed="false" disabled><span class="replay-time">09:35:00</span><span class="landmark-name">Cutoff</span></button>
+            </div>
+            <noscript><p class="static-note">The opening snapshot is shown below. Enable JavaScript to scrub across all 301 seconds.</p></noscript>
+          </div>
+
+          <div class="panels">
+            <section class="panel" aria-labelledby="book-heading">
+              <div class="panel-head">
+                <h3 id="book-heading">Five-level depth</h3>
+                <p class="panel-meta">Previous close: ¥10.42</p>
+              </div>
+              <table class="book">
+                <caption class="visually-hidden">Synthetic bid and ask quantities and prices in CNY, best level first</caption>
+                <colgroup><col class="quantity"><col class="quote"><col class="level"><col class="quote"><col class="quantity"></colgroup>
+                <thead><tr><th scope="col">Bid size</th><th scope="col">Bid price</th><th scope="col">Level</th><th scope="col">Ask price</th><th scope="col">Ask size</th></tr></thead>
+                <tbody id="book-body">
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:72.73%" aria-hidden="true"></span><span class="depth-value">1,200</span></td><td class="price-flat">10.42</td><th scope="row">1</th><td class="price-up">10.43</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:30.30%" aria-hidden="true"></span><span class="depth-value">500</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:48.48%" aria-hidden="true"></span><span class="depth-value">800</span></td><td class="price-down">10.41</td><th scope="row">2</th><td class="price-up">10.44</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:84.85%" aria-hidden="true"></span><span class="depth-value">1,400</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:100%" aria-hidden="true"></span><span class="depth-value">1,650</span></td><td class="price-down">10.40</td><th scope="row">3</th><td class="price-up">10.45</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:54.55%" aria-hidden="true"></span><span class="depth-value">900</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:42.42%" aria-hidden="true"></span><span class="depth-value">700</span></td><td class="price-down">10.39</td><th scope="row">4</th><td class="price-up">10.46</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:66.67%" aria-hidden="true"></span><span class="depth-value">1,100</span></td></tr>
+                  <tr><td class="depth bid-depth"><span class="depth-bar" style="--depth:81.82%" aria-hidden="true"></span><span class="depth-value">1,350</span></td><td class="price-down">10.38</td><th scope="row">5</th><td class="price-up">10.47</td><td class="depth ask-depth"><span class="depth-bar" style="--depth:93.94%" aria-hidden="true"></span><span class="depth-value">1,550</span></td></tr>
+                </tbody>
+              </table>
+              <div class="panel-foot">
+                <span>Spread <strong id="spread">0.01</strong> CNY</span>
+                <span>L1–L5 imbalance <strong id="imbalance">+2.2%</strong></span>
+                <span>Prints <strong id="cum-volume">6,800</strong> sh</span>
+              </div>
+            </section>
+
+            <section class="panel" aria-labelledby="tape-heading">
+              <div class="panel-head">
+                <h3 id="tape-heading">Time &amp; order events</h3>
+                <p class="panel-meta">Latest seven</p>
+              </div>
+              <table class="tape">
+                <caption class="visually-hidden">Seven most recent synthetic order events, in chronological order, through the selected replay time.</caption>
+                <colgroup><col class="timestamp"><col class="event"><col class="trade-price"><col class="trade-size"></colgroup>
+                <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Price</th><th scope="col">Size</th></tr></thead>
+                <tbody id="tape-body">
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Open print</td><td class="price-flat">10.42</td><td>6,800</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Bid post</td><td class="price-flat">10.42</td><td>1,200</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Ask post</td><td class="price-up">10.43</td><td>500</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Bid post</td><td class="price-down">10.41</td><td>800</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Ask post</td><td class="price-up">10.44</td><td>1,400</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Bid post</td><td class="price-down">10.40</td><td>1,650</td></tr>
+                  <tr><td><time class="replay-time">09:30:00</time></td><td>Ask post</td><td class="price-up">10.45</td><td>900</td></tr>
+                </tbody>
+              </table>
+              <div class="panel-foot"><span>Oldest first</span><span>Outlined rows: illustrative sequence.</span></div>
+            </section>
+          </div>
+          <div class="observation">
+            <p><strong id="moment-title">At opening.</strong> <span id="moment-detail">Compare the resting bid and ask queues. Jump to 09:32:18 to inspect a generic post, cancel, and same-side replenish sequence.</span></p>
+          </div>
+        </div>
+        <figcaption id="replay-caption">Synthetic deterministic replay for illustration; book imbalance and print volume reflect this synthetic stream only. Raw Level-2 tick data belongs to GROW Investment Group and never appears on this site. Colors follow the China A-share convention: red is up, green is down.</figcaption>
+      </figure>
+
+      <!-- ============================================================= -->
+      <p class="notes-hint">Tap numbered marks (<span class="notes-hint__mark">1–5</span>) in the text below to expand engineering&nbsp;notes.</p>
+
+      <article class="case-ledger" aria-label="Research ledger">
+
+        <div class="ledger-row">
+          <div class="ledger-row__main">
+            <h2 class="h-sub">Research scope</h2>
+            <p>The main sample spans <span class="metric" id="m1">601 trading days (~1.72M SZSE stock-days)</span><sup class="mark"><a class="ref" id="r1" href="#n1" aria-label="Note 1" aria-describedby="n1">1</a></sup> from <time datetime="2024-01-02">2024-01-02</time> through <time datetime="2026-06-30">2026-06-30</time>. Every feature in the library is computed strictly from ticks observable between <span class="num">09:30</span> and <span class="num">09:35</span>; nothing later in the session enters a factor value. The library maintains <span class="metric" id="m2">328–344 cross-sectional behavioral factors</span><sup class="mark"><a class="ref" id="r2" href="#n2" aria-label="Note 2" aria-describedby="n2">2</a></sup>.</p>
+          </div>
+          <div class="ledger-row__notes">
+            <aside class="note" id="n1" data-k="1" aria-label="Note 1"><div class="note__inner"><div class="note__body">
+              <p class="note__head"><span class="note__num">1</span>Why SZSE and SSE diverge</p>
+              <p>SZSE tick orders log every raw submission; SSE publishes only residual book quantities while immediate fills appear in trades alone, requiring exchange-rule order reconstruction before checking factor visibility.</p>
+            </div></div></aside>
+            <aside class="note" id="n2" data-k="2" aria-label="Note 2"><div class="note__inner"><div class="note__body">
+              <p class="note__head"><span class="note__num">2</span>Why the 09:35 cutoff</p>
+              <p>Decision time is fixed at 09:35 so features use strictly observable 09:30–09:35 ticks and returns start after 09:35. SZSE expanded from 328 to 344 columns after replay verification; SSE calibrates independently at 340.</p>
+            </div></div></aside>
+          </div>
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-row__main">
+            <h2 class="h-sub">System architecture</h2>
+            <p>Data flows through five deterministic stages:</p>
+            <ol class="steps">
+              <li>A native C++ gateway streams binary tick feeds from Apache Doris, paging by adaptive security-code ranges over a MySQL connection pool with bounded&nbsp;concurrency.</li>
+              <li>An exchange-rule-verified replay engine reconstructs SZSE and SSE Level-2 limit order books tick by&nbsp;tick.</li>
+              <li>Factor kernels read only the <span class="num">09:30–09:35</span> slice of each replayed session and emit cross-sectional factor&nbsp;matrices.</li>
+              <li>Calibration runs in <span class="metric" id="m3">two frozen passes and 15 expanding LightGBM folds</span><sup class="mark"><a class="ref" id="r3" href="#n3" aria-label="Note 3" aria-describedby="n3">3</a></sup>: pass one fits parameters once into read-only bundles, and every downstream fold trains strictly on prior&nbsp;sessions.</li>
+              <li>Hash-verified daily checkpoints support crash-safe recovery without recomputing sealed&nbsp;history.</li>
+            </ol>
+          </div>
+          <div class="ledger-row__notes">
+            <aside class="note" id="n3" data-k="3" aria-label="Note 3"><div class="note__inner"><div class="note__body">
+              <p class="note__head"><span class="note__num">3</span>Why freeze calibration</p>
+              <p>Time, size, and price-scale parameters are fitted once over 601 days into read-only bundles so formal runs and new dates share one definition without silent drift; only upstream replay changes trigger recalibration.</p>
+            </div></div></aside>
+          </div>
+        </div>
+
+        <div class="ledger-row">
+          <div class="ledger-row__main">
+            <h2 class="h-sub">Verification &amp; disclosure boundary</h2>
+            <p>Correctness and operational safety sit beside the research code: <span class="metric" id="m4">5,596 passing regression tests</span><sup class="mark"><a class="ref" id="r4" href="#n4" aria-label="Note 4" aria-describedby="n4">4</a></sup> guard both C++ replay kernels and Python pipelines, and shared compute jobs run behind a trading-hours execution guard (<code>run_guarded.py</code>). The engineering history holds <span class="metric" id="m5">6,449 commits across 367 C/C++ and 2,562 Python files</span><sup class="mark"><a class="ref" id="r5" href="#n5" aria-label="Note 5" aria-describedby="n5">5</a></sup>, accompanied by roughly <span class="num">220</span> dated plans and <span class="num">350</span> verification&nbsp;reports.</p>
+            <p>Raw Level-2 tick data belongs to GROW Investment Group and stays exclusively on internal infrastructure. No proprietary market records, live trading signals, or alpha metrics are disclosed on this&nbsp;site.</p>
+            <p class="quiet">
+              <span class="repo-public">Repository: <a href="https://github.com/MengerWen/sirui-quant-research">github.com/MengerWen/sirui-quant-research</a>. This case study is written to stand independently if the repository later returns to private&nbsp;access.</span>
+              <span class="repo-private">The repository is private; this case study serves as its permanent public&nbsp;overview.</span>
+            </p>
+          </div>
+          <div class="ledger-row__notes">
+            <aside class="note" id="n4" data-k="4" aria-label="Note 4"><div class="note__inner"><div class="note__body">
+              <p class="note__head"><span class="note__num">4</span>Why a trading-hours guard</p>
+              <p><code>run_guarded.py</code> wraps heavy jobs in a fail-closed cgroup memory and concurrency guard that pauses during Beijing live trading hours while logging CPU, I/O, and peak-memory telemetry.</p>
+            </div></div></aside>
+            <aside class="note" id="n5" data-k="5" aria-label="Note 5"><div class="note__inner"><div class="note__body">
+              <p class="note__head"><span class="note__num">5</span>Why native C++ &amp; audit trails</p>
+              <p>The native C++ Doris gateway eliminates Python connector bottlenecks across full-market ticks, while ~220 dated plans in <code>PLAN/</code> and ~350 logs in <code>reports/</code> keep each calibration and replay revision traceable.</p>
+            </div></div></aside>
+          </div>
+        </div>
+
+      </article>
+    </main>
+
+    <footer class="case-foot">
+      <a href="../">← Back to Menger Wen</a>
+      <span>Self-hosted fonts; zero tracking; © 2026 Menger Wen</span>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- Theme sync ---------------- */
+      var root = document.documentElement;
+      var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var toggle = document.querySelector('.theme-toggle');
+      function currentTheme() {
+        return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
+      }
+      function syncTheme() {
+        if (toggle) toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+      }
+      if (toggle) {
+        toggle.hidden = false;
+        syncTheme();
+        toggle.addEventListener('click', function () {
+          var next = currentTheme() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('mw-theme', next); } catch (e) {}
+          syncTheme();
+        });
+        if (sysDark.addEventListener) sysDark.addEventListener('change', syncTheme);
+        else if (sysDark.addListener) sysDark.addListener(syncTheme);
+      }
+
+      /* ---------------- Synthetic 09:30–09:35 Replay ---------------- */
+      var previousClose = 1042;
+      var opening = {
+        bid: [[1042, 1200], [1041, 800], [1040, 1650], [1039, 700], [1038, 1350]],
+        ask: [[1043, 500], [1044, 1400], [1045, 900], [1046, 1100], [1047, 1550]]
+      };
+      var initialTape = [
+        ['Open print', 1042, 6800], ['Bid post', 1042, 1200], ['Ask post', 1043, 500],
+        ['Bid post', 1041, 800], ['Ask post', 1044, 1400], ['Bid post', 1040, 1650], ['Ask post', 1045, 900]
+      ].map(function (row) {
+        return { second: 0, name: row[0], price: row[1], size: row[2], pattern: null };
+      });
+
+      function makeReplay() {
+        var seed = 0x573B4A29;
+        function random() {
+          seed ^= seed << 13;
+          seed ^= seed >>> 17;
+          seed ^= seed << 5;
+          return (seed >>> 0) / 4294967296;
+        }
+        function integer(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+        function cloneLevels(levels) { return levels.map(function (l) { return [l[0], l[1]]; }); }
+        var book = { bid: cloneLevels(opening.bid), ask: cloneLevels(opening.ask) };
+        var tape = initialTape.slice();
+        var cumVolume = 6800;
+        var snapshots = [];
+        function label(side) { return side === 'bid' ? 'Bid' : 'Ask'; }
+        function log(second, name, price, size, pattern) {
+          tape.push({ second: second, name: name, price: price, size: size, pattern: pattern || null });
+        }
+        function capture() {
+          snapshots.push({
+            bid: cloneLevels(book.bid),
+            ask: cloneLevels(book.ask),
+            tape: tape.slice(-7),
+            volume: cumVolume
+          });
+        }
+        function post(second, side, level, size, pattern, replenish) {
+          var order = book[side][level];
+          order[1] += size;
+          log(second, label(side) + (replenish ? ' replenish' : ' post'), order[0], size, pattern);
+        }
+        function cancel(second, side, level, requested, pattern) {
+          var order = book[side][level];
+          var size = Math.max(0, Math.min(requested, order[1] - 50));
+          if (size === 0) return;
+          order[1] -= size;
+          log(second, label(side) + ' cancel', order[0], size, pattern);
+        }
+        function print(second, side, requested) {
+          var levels = book[side];
+          var price = levels[0][0];
+          var available = levels[0][1];
+          var size = Math.min(requested, available);
+          levels[0][1] -= size;
+          cumVolume += size;
+          log(second, side === 'ask' ? 'Buy print' : 'Sell print', price, size);
+          if (levels[0][1] === 0) {
+            levels.shift();
+            var direction = side === 'bid' ? -1 : 1;
+            levels.push([levels[levels.length - 1][0] + direction, integer(5, 19) * 100]);
+          }
+        }
+        function improveQuote(second, side) {
+          var spreadVal = book.ask[0][0] - book.bid[0][0];
+          if (spreadVal <= 1) return false;
+          var levels = book[side];
+          var price = levels[0][0] + (side === 'bid' ? 1 : -1);
+          var size = integer(5, 14) * 100;
+          levels.unshift([price, size]);
+          levels.pop();
+          log(second, label(side) + ' post', price, size);
+          return true;
+        }
+        function recurringSequence(second, start, side, pattern) {
+          if (second === start) post(second, side, 0, 400, pattern, false);
+          else if (second === start + 1) cancel(second, side, 0, 320, pattern);
+          else post(second, side, 0, 350, pattern, true);
+        }
+
+        capture();
+        for (var second = 1; second <= 300; second++) {
+          if (second >= 65 && second <= 67) {
+            print(second, 'ask', second === 67 ? book.ask[0][1] : 200);
+            if (second !== 67) print(second, 'ask', 150);
+          } else if (second >= 136 && second <= 138) {
+            recurringSequence(second, 136, 'bid', 'bid-sequence');
+          } else if (second >= 223 && second <= 225) {
+            recurringSequence(second, 223, 'ask', 'ask-sequence');
+          } else if (second === 222) {
+            post(second, 'bid', 0, 500, null, false);
+            post(second, 'ask', 1, 300, null, false);
+          } else if (second % 4 !== 0 || second === 300) {
+            var side = random() < 0.5 ? 'bid' : 'ask';
+            var level = integer(0, 4);
+            var choice = random();
+            if (choice < 0.36) post(second, side, level, integer(1, 6) * 50, null, false);
+            else if (choice < 0.65) cancel(second, side, level, integer(1, 6) * 50, null);
+            else if (choice < 0.89) print(second, side, integer(1, 5) * 50);
+            else if (!improveQuote(second, side)) post(second, side, 0, integer(2, 6) * 50, null, false);
+          }
+          capture();
+        }
+        return snapshots;
+      }
+
+      var snapshots = makeReplay();
+      var number = new Intl.NumberFormat('en-US');
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function timeAt(second) { return '09:' + pad2(30 + Math.floor(second / 60)) + ':' + pad2(second % 60); }
+      function priceAt(cents) { return (cents / 100).toFixed(2); }
+      function priceClass(cents) { return cents > previousClose ? 'price-up' : cents < previousClose ? 'price-down' : 'price-flat'; }
+
+      var range = document.getElementById('scrubber');
+      var clock = document.getElementById('clock');
+      var playBtn = document.getElementById('play-toggle');
+      var bookBody = document.getElementById('book-body');
+      var tapeBody = document.getElementById('tape-body');
+      var spread = document.getElementById('spread');
+      var imbalanceEl = document.getElementById('imbalance');
+      var cumVolumeEl = document.getElementById('cum-volume');
+      var momentTitle = document.getElementById('moment-title');
+      var momentDetail = document.getElementById('moment-detail');
+      var landmarks = [].slice.call(document.querySelectorAll('.landmark'));
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      var currentSecond = 0;
+      var lastSnapshot = snapshots[0];
+      var playTimer = null;
+
+      function depthCell(side, size, maxDepth, changed) {
+        return '<td class="depth ' + side + '-depth' + (changed ? ' is-changed' : '') + '"><span class="depth-bar" style="--depth:' + (size / maxDepth * 100).toFixed(2) + '%" aria-hidden="true"></span><span class="depth-value">' + number.format(size) + '</span></td>';
+      }
+
+      function renderBook(snapshot, prevSnapshot) {
+        var maxDepth = 1;
+        var bidSum = 0;
+        var askSum = 0;
+        snapshot.bid.forEach(function (l) { if (l[1] > maxDepth) maxDepth = l[1]; bidSum += l[1]; });
+        snapshot.ask.forEach(function (l) { if (l[1] > maxDepth) maxDepth = l[1]; askSum += l[1]; });
+        var flash = prevSnapshot && prevSnapshot !== snapshot && !reduced.matches;
+        bookBody.innerHTML = snapshot.bid.map(function (bidLevel, index) {
+          var askLevel = snapshot.ask[index];
+          var prevBid = prevSnapshot ? prevSnapshot.bid[index] : null;
+          var prevAsk = prevSnapshot ? prevSnapshot.ask[index] : null;
+          var bidSizeChanged = flash && prevBid && (prevBid[1] !== bidLevel[1] || prevBid[0] !== bidLevel[0]);
+          var askSizeChanged = flash && prevAsk && (prevAsk[1] !== askLevel[1] || prevAsk[0] !== askLevel[0]);
+          var bidPriceChanged = flash && prevBid && prevBid[0] !== bidLevel[0];
+          var askPriceChanged = flash && prevAsk && prevAsk[0] !== askLevel[0];
+          return '<tr>' + depthCell('bid', bidLevel[1], maxDepth, bidSizeChanged) +
+            '<td class="' + priceClass(bidLevel[0]) + (bidPriceChanged ? ' is-changed' : '') + '">' + priceAt(bidLevel[0]) + '</td>' +
+            '<th scope="row">' + (index + 1) + '</th>' +
+            '<td class="' + priceClass(askLevel[0]) + (askPriceChanged ? ' is-changed' : '') + '">' + priceAt(askLevel[0]) + '</td>' +
+            depthCell('ask', askLevel[1], maxDepth, askSizeChanged) + '</tr>';
+        }).join('');
+        if (flash) {
+          window.setTimeout(function () {
+            var cells = bookBody.querySelectorAll('.is-changed');
+            for (var i = 0; i < cells.length; i++) cells[i].classList.remove('is-changed');
+          }, 180);
+        }
+        spread.textContent = priceAt(snapshot.ask[0][0] - snapshot.bid[0][0]);
+        var imb = (bidSum + askSum) > 0 ? ((bidSum - askSum) / (bidSum + askSum)) * 100 : 0;
+        imbalanceEl.textContent = (imb >= 0 ? '+' : '−') + Math.abs(imb).toFixed(1) + '%';
+        cumVolumeEl.textContent = number.format(snapshot.volume);
+      }
+
+      function renderTape(events) {
+        var groups = {};
+        events.forEach(function (ev) {
+          if (ev.pattern) groups[ev.pattern] = (groups[ev.pattern] || 0) + 1;
+        });
+        function complete(ev) { return ev && ev.pattern && groups[ev.pattern] === 3; }
+        tapeBody.innerHTML = events.map(function (ev, index) {
+          var cls = '';
+          if (complete(ev)) {
+            var start = !events[index - 1] || events[index - 1].pattern !== ev.pattern;
+            var end = !events[index + 1] || events[index + 1].pattern !== ev.pattern;
+            cls = ' class="pattern' + (start ? ' pattern-start' : '') + (end ? ' pattern-end' : '') + '"';
+          }
+          return '<tr' + cls + '><td><time class="replay-time">' + timeAt(ev.second) + '</time></td><td>' + ev.name + '</td><td class="' + priceClass(ev.price) + '">' + priceAt(ev.price) + '</td><td>' + number.format(ev.size) + '</td></tr>';
+        }).join('');
+        for (var k in groups) if (groups[k] === 3) return k;
+        return null;
+      }
+
+      function describeMoment(second, pattern) {
+        var title, detail;
+        if (second === 0) {
+          title = 'At opening.';
+          detail = 'Compare the resting bid and ask queues. Jump to 09:32:18 to inspect a generic post, cancel, and same-side replenish sequence.';
+        } else if (second >= 65 && second <= 67) {
+          title = 'A burst of trades.';
+          detail = 'Buy prints consume resting ask size. When the best ask is exhausted, the next visible level becomes best and the spread shifts.';
+        } else if (pattern) {
+          title = pattern === 'bid-sequence' ? 'A recurring sequence on the bid.' : 'The same sequence on the ask.';
+          detail = 'The outlined rows show a passive post, a quick cancellation, and a same-side replenishment—an illustrative order-flow motif, not a proprietary factor definition.';
+        } else if ((second >= 136 && second < 138) || (second >= 223 && second < 225)) {
+          title = 'A queue takes shape.';
+          detail = 'Watch the passive post and cancellation. Advancing to the next landmark completes the same-side replenishment sequence.';
+        } else if (second === 300) {
+          title = 'At the cutoff.';
+          detail = 'The five-minute observation window closes here. Every factor in the research pipeline uses only ticks observable up to this boundary.';
+        } else {
+          title = 'Between landmarks.';
+          detail = 'Posts add visible queue depth, cancels remove it, and executions consume resting orders. Book and tape share the selected second.';
+        }
+        momentTitle.textContent = title;
+        momentDetail.textContent = detail;
+      }
+
+      function render(second) {
+        var selected = Math.max(0, Math.min(300, Math.round(Number(second) || 0)));
+        var snapshot = snapshots[selected];
+        var timestamp = timeAt(selected);
+        currentSecond = selected;
+        range.value = String(selected);
+        range.setAttribute('aria-valuetext', timestamp);
+        clock.textContent = timestamp;
+        landmarks.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(Number(btn.dataset.second) === selected));
+        });
+        renderBook(snapshot, lastSnapshot);
+        lastSnapshot = snapshot;
+        var pattern = renderTape(snapshot.tape);
+        describeMoment(selected, pattern);
+      }
+
+      function stopPlayback() {
+        if (playTimer !== null) {
+          window.clearInterval(playTimer);
+          playTimer = null;
+        }
+        if (playBtn) {
+          playBtn.textContent = 'Play';
+          playBtn.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      function startPlayback() {
+        if (currentSecond >= 300) render(0);
+        if (playBtn) {
+          playBtn.textContent = 'Pause';
+          playBtn.setAttribute('aria-pressed', 'true');
+        }
+        var stepMs = reduced.matches ? 450 : 220;
+        playTimer = window.setInterval(function () {
+          if (currentSecond >= 300) {
+            stopPlayback();
+            return;
+          }
+          render(currentSecond + 1);
+        }, stepMs);
+      }
+
+      if (playBtn) {
+        playBtn.disabled = false;
+        playBtn.addEventListener('click', function () {
+          if (playTimer !== null) stopPlayback();
+          else startPlayback();
+        });
+      }
+
+      range.addEventListener('input', function () {
+        stopPlayback();
+        render(range.value);
+      });
+      landmarks.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          stopPlayback();
+          render(btn.dataset.second);
+        });
+        btn.disabled = false;
+      });
+      range.disabled = false;
+
+      document.addEventListener('keydown', function (e) {
+        if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          var tag = document.activeElement && document.activeElement.tagName;
+          if (tag === 'BODY' || document.activeElement === range) {
+            e.preventDefault();
+            if (playTimer !== null) stopPlayback();
+            else startPlayback();
+          }
+        }
+      });
+
+      /* ---------------- Provenance Margin Notes (5 high-signal notes) ---------------- */
+      var ledger = document.querySelector('.case-ledger');
+      var wide = window.matchMedia('(min-width: 64em)');
+      var items = [].slice.call(document.querySelectorAll('.note[data-k]')).map(function (note) {
+        var k = note.getAttribute('data-k');
+        return {
+          note: note,
+          ref: document.getElementById('r' + k),
+          metric: document.getElementById('m' + k),
+          head: note.querySelector('.note__head'),
+          flags: {},
+          open: false
+        };
+      }).filter(function (it) { return it.ref && it.metric; });
+
+      var pinned = null;
+      function isOn(it) {
+        for (var k in it.flags) if (it.flags[k]) return true;
+        return pinned === it || (!wide.matches && it.open);
+      }
+      function paint(it) {
+        var on = isOn(it);
+        it.metric.classList.toggle('is-active', on);
+        it.ref.classList.toggle('is-active', on);
+        it.note.classList.toggle('is-active', on);
+      }
+      function setFlag(it, key, val) { it.flags[key] = val; paint(it); }
+      function bindHover(el, it, key) {
+        el.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') setFlag(it, key, true); });
+        el.addEventListener('pointerleave', function () { setFlag(it, key, false); });
+      }
+      function setOpen(it, open) {
+        it.open = open;
+        it.note.classList.toggle('is-open', open);
+        it.ref.setAttribute('aria-expanded', String(open));
+        if (!wide.matches) {
+          if (open) it.note.removeAttribute('inert');
+          else it.note.setAttribute('inert', '');
+          if (open) {
+            window.setTimeout(function () {
+              it.note.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+            }, 140);
+          }
+        }
+        paint(it);
+      }
+      function unpin() {
+        if (!pinned) return;
+        var p = pinned;
+        pinned = null;
+        paint(p);
+      }
+
+      items.forEach(function (it) {
+        it.ref.setAttribute('aria-controls', it.note.id);
+        bindHover(it.metric, it, 'metric');
+        bindHover(it.ref, it, 'ref');
+        bindHover(it.note, it, 'note');
+        it.ref.addEventListener('focus', function () { setFlag(it, 'focus', true); });
+        it.ref.addEventListener('blur', function () { setFlag(it, 'focus', false); });
+        it.note.addEventListener('focusin', function () { setFlag(it, 'noteFocus', true); });
+        it.note.addEventListener('focusout', function () { setFlag(it, 'noteFocus', false); });
+        it.ref.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (wide.matches) {
+            var prev = pinned;
+            pinned = (pinned === it) ? null : it;
+            if (prev && prev !== it) paint(prev);
+            paint(it);
+          } else {
+            setOpen(it, !it.open);
+          }
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!pinned) return;
+        if (e.target.closest && e.target.closest('.ref, .note')) return;
+        unpin();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        unpin();
+        if (!wide.matches) {
+          var active = document.activeElement;
+          items.forEach(function (it) {
+            if (it.open && (it.ref === active || it.note.contains(active))) {
+              setOpen(it, false);
+              it.ref.focus();
+            }
+          });
+        }
+      });
+
+      function layout() {
+        ledger.style.minHeight = '';
+        items.forEach(function (it) { it.note.style.top = ''; });
+        if (!wide.matches) return;
+        var base = ledger.getBoundingClientRect().top;
+        var cursor = -Infinity;
+        var gap = 14;
+        items.forEach(function (it) {
+          var rects = it.metric.getClientRects();
+          if (!rects.length) return;
+          var r = rects[rects.length - 1];
+          var lh = parseFloat(getComputedStyle(it.head).lineHeight) || 20;
+          var top = Math.round(Math.max(r.top + r.height / 2 - lh / 2 - base, cursor + gap));
+          it.note.style.top = top + 'px';
+          cursor = top + it.note.offsetHeight;
+        });
+        var need = Math.ceil(cursor + 24);
+        if (need > ledger.offsetHeight) ledger.style.minHeight = need + 'px';
+      }
+
+      var frame = 0;
+      function schedule() {
+        if (frame) return;
+        frame = window.requestAnimationFrame(function () { frame = 0; layout(); });
+      }
+      function applyMode() {
+        items.forEach(function (it) {
+          if (wide.matches) {
+            it.note.removeAttribute('inert');
+            it.ref.removeAttribute('aria-expanded');
+          } else {
+            if (it.open) it.note.removeAttribute('inert');
+            else it.note.setAttribute('inert', '');
+            it.ref.setAttribute('aria-expanded', String(it.open));
+          }
+          paint(it);
+        });
+        if (!wide.matches) pinned = null;
+        layout();
+      }
+      if (wide.addEventListener) wide.addEventListener('change', applyMode);
+      else if (wide.addListener) wide.addListener(applyMode);
+      window.addEventListener('resize', schedule);
+      window.addEventListener('load', schedule);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+      if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(ledger);
+      applyMode();
+    })();
+  </script>
+</body>
+</html>

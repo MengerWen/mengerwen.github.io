@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg { fill: #F2F4F3; stroke: #C9D2CE; }
+    .ink { fill: #1D2733; }
+    .proof { fill: #A8322D; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161C22; stroke: #2E3943; }
+      .ink { fill: #DDE3E7; }
+      .proof { fill: #E0786F; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="8" stroke-width="2"/>
+  <path class="ink" d="M16 46V19h5.6l10.4 17.6L42.4 19H48v27h-5.2V27.6L33.4 43h-2.8l-9.4-15.4V46H16z"/>
+  <circle class="proof" cx="52.5" cy="13.5" r="3.2"/>
+</svg>

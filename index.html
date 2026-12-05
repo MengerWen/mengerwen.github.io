@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menger Wen — Quantitative Systems &amp; AI Research</title>
+  <meta name="description" content="Menger Wen (Jie Wen) — quantitative research systems in C++ and Python, empirical asset pricing, language-model interpretability, and local-first AI tools.">
+  <link rel="canonical" href="https://mengerwen.github.io/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Menger Wen — Quantitative Systems &amp; AI Research">
+  <meta property="og:description" content="Quantitative research systems in C++ and Python, empirical asset pricing, language-model interpretability, and local-first AI tools.">
+  <meta property="og:url" content="https://mengerwen.github.io/">
+  <meta property="og:image" content="https://mengerwen.github.io/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Menger Wen — Quantitative Systems &amp; AI Research">
+  <meta name="twitter:description" content="Quantitative research systems in C++ and Python, empirical asset pricing, language-model interpretability, and local-first AI tools.">
+  <meta name="twitter:image" content="https://mengerwen.github.io/og-card.png">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F2F4F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161C22" media="(prefers-color-scheme: dark)">
+  <link rel="preload" href="assets/fonts/stix-two-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('mw-theme');
+        if (t === 'dark' || t === 'light') d.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/fonts-home.css">
+  <style>
+    /* @shared-base:start */
+    :root {
+      color-scheme: light;
+      --paper: #F2F4F3;
+      --surface-elevated: #FAFBFB;
+      --surface-subtle: #E7ECEA;
+      --ink: #1D2733;
+      --ink-2: #4F5B66;
+      --rule: #C9D2CE;
+      --rule-strong: #9BA7A2;
+      --proof: #A8322D;
+      --selection: #DCE5E1;
+
+      --serif: "STIX Two Text", Charter, "Iowan Old Style", Georgia, "Noto Serif SC", "Songti SC", serif;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", "Arial Narrow", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+      --date-w: 8.5rem;
+      --note-w: 15.5rem;
+      --gap: 2.25rem;
+      --t: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #161C22;
+      --surface-elevated: #1B2229;
+      --surface-subtle: #232C35;
+      --ink: #DDE3E7;
+      --ink-2: #9AA6B0;
+      --rule: #2E3943;
+      --rule-strong: #4A5865;
+      --proof: #E0786F;
+      --selection: #2C3A46;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --paper: #161C22;
+        --surface-elevated: #1B2229;
+        --surface-subtle: #232C35;
+        --ink: #DDE3E7;
+        --ink-2: #9AA6B0;
+        --rule: #2E3943;
+        --rule-strong: #4A5865;
+        --proof: #E0786F;
+        --selection: #2C3A46;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      background: var(--paper);
+      scrollbar-color: var(--rule-strong) var(--paper);
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.15625rem;
+      line-height: 1.58;
+      font-kerning: normal;
+      font-variant-numeric: lining-nums;
+      caret-color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    ::selection { background: var(--selection); color: var(--ink); }
+    p { margin: 0 0 0.72em; text-wrap: pretty; }
+    h1, h2, h3 { margin: 0; font-weight: 600; color: var(--ink); text-wrap: balance; }
+    ul, ol, dl, figure { margin: 0; }
+    code { font-family: var(--mono); font-size: 0.82em; overflow-wrap: anywhere; }
+    .num, time, .hang, .metric, .note, .ref, .steps li::marker { font-variant-numeric: tabular-nums lining-nums; }
+    a {
+      color: inherit;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--ink-2);
+      text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+      transition: text-decoration-color var(--t);
+    }
+    a:hover { text-decoration-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 1px; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0.75rem;
+      font: 500 0.9375rem/1.4 var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--rule-strong);
+    }
+    .skip:focus { left: 1rem; z-index: 10; }
+    .quiet { color: var(--ink-2); }
+    .repo-private { display: none; }
+    [data-repo="private"] .repo-public { display: none; }
+    [data-repo="private"] .repo-private { display: inline; }
+    .theme-toggle {
+      font: inherit;
+      color: var(--ink-2);
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      text-decoration-color: var(--rule-strong);
+      transition: color var(--t), text-decoration-color var(--t);
+    }
+    .theme-toggle:hover { color: var(--ink); text-decoration-color: currentColor; }
+    .theme-toggle[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+    @media print {
+      :root { --paper: #FFFFFF; --surface-elevated: #FFFFFF; --ink: #000000; --ink-2: #444444; --rule: #CCCCCC; --proof: #A8322D; }
+      .theme-toggle, .skip { display: none !important; }
+    }
+    /* @shared-base:end */
+
+    .home-sheet {
+      --pad: 1.25rem;
+      max-width: calc(64ch + 2 * var(--pad));
+      margin: 0 auto;
+      padding: 2.75rem var(--pad) 3.75rem;
+    }
+    .home-row { padding-top: 1.75rem; }
+    .home-row--first { padding-top: 0; }
+    .home-row--section { padding-top: 3.15rem; }
+    .home-row--entry { padding-top: 1.45rem; }
+    .home-row--footer { padding-top: 3.25rem; }
+    .home-row__main > :last-child { margin-bottom: 0; }
+
+    .hang {
+      margin: 0 0 0.25rem;
+      font: 400 0.8125rem/1.45 var(--sans);
+      color: var(--ink-2);
+    }
+    .hang__sub { display: block; color: var(--ink-2); opacity: 0.88; }
+    .hang__flag {
+      display: block;
+      color: var(--proof);
+      font-weight: 500;
+    }
+
+    .name {
+      font-size: 2.25rem;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 0.75rem;
+    }
+    .name__alias {
+      font: 400 0.96875rem/1.4 var(--sans);
+      letter-spacing: 0;
+      color: var(--ink-2);
+    }
+    .edu-line {
+      margin: 0.2rem 0 0.6rem;
+      max-width: 66ch;
+      font: 400 0.9375rem/1.5 var(--sans);
+      color: var(--ink-2);
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 1.25rem;
+      font: 400 0.9375rem/1.5 var(--sans);
+    }
+
+    .h-section {
+      font-size: 1.375rem;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .h-entry {
+      font-size: 1.15625rem;
+      line-height: 1.42;
+      margin-bottom: 0.34rem;
+    }
+    .entry-links {
+      list-style: none;
+      padding: 0;
+      margin-top: 0.4rem;
+      max-width: 66ch;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem 1.25rem;
+      font: 400 0.90625rem/1.45 var(--sans);
+    }
+
+    .exhibit-invite {
+      margin: 0.72rem 0 0.55rem;
+      padding: 0.8rem 1rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.45rem 1.25rem;
+      font-family: var(--sans);
+    }
+    .exhibit-invite__cta {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration-color: var(--proof);
+      text-decoration-thickness: 1.5px;
+    }
+    .exhibit-invite__cta:hover { color: var(--proof); text-decoration-color: var(--proof); }
+    .exhibit-invite__spec { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+    .live-url {
+      margin: 0.05rem 0 0.55rem;
+      font-family: var(--sans);
+    }
+    .live-url a {
+      font-size: 1.03125rem;
+      font-weight: 500;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .split { margin: 0.25rem 0 0.55rem; }
+    .split dt { font: 500 0.84375rem/1.5 var(--sans); color: var(--ink-2); }
+    .split dd { margin: 0 0 0.48rem; max-width: 62ch; text-wrap: pretty; }
+
+    .cli-snippet {
+      margin: 0.45rem 0 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      font: 400 0.8125rem/1.55 var(--mono);
+      color: var(--ink-2);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .cli-snippet strong { color: var(--ink); font-weight: 500; }
+
+    .bg-head { margin-bottom: 0.22rem; }
+    .bg-title { font-weight: 600; }
+    .bg-role { font-family: var(--sans); font-size: 0.90625rem; color: var(--ink-2); }
+    .bg-detail {
+      margin: 0;
+      max-width: 64ch;
+      font-size: 1.03125rem;
+      line-height: 1.54;
+    }
+
+    .colophon-box {
+      padding-top: 1.35rem;
+      border-top: 1px solid var(--rule);
+    }
+    .colophon-text {
+      max-width: 66ch;
+      font: 400 0.875rem/1.58 var(--sans);
+      color: var(--ink-2);
+      margin: 0.65rem 0 0;
+    }
+
+    @media (min-width: 40em) {
+      .split {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        column-gap: 1rem;
+        align-items: baseline;
+      }
+    }
+    @media (min-width: 56em) {
+      .home-sheet {
+        --pad: 2rem;
+        --opt-shift: 3.75rem;
+        max-width: calc(var(--date-w) + 64ch + var(--gap) + var(--opt-shift) + 2 * var(--pad));
+        padding: 4.25rem calc(var(--pad) + var(--opt-shift)) 4.25rem var(--pad);
+      }
+      .home-row {
+        display: grid;
+        grid-template-columns: var(--date-w) minmax(0, 1fr);
+        column-gap: var(--gap);
+        align-items: baseline;
+      }
+      .home-row--align-top { align-items: start; }
+      .hang { grid-column: 1; margin: 0; text-align: right; padding-top: 0.14rem; white-space: nowrap; }
+      .home-row--footer .hang { padding-top: 1.48rem; }
+      .home-row__main { grid-column: 2; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to selected work</a>
+
+  <div class="home-sheet">
+
+    <!-- =============================================================== -->
+    <header>
+      <div class="home-row home-row--first home-row--align-top">
+        <p class="hang">Updated <time datetime="2026-12-05">2026-12-05</time></p>
+        <div class="home-row__main">
+          <h1 class="name">Menger Wen <span class="name__alias">Jie Wen / <span lang="zh-Hans">文杰</span></span></h1>
+          <p>I build quantitative research systems in C++ and Python, study empirical asset pricing and language-model interpretability, and ship local-first AI and web tools I use every day. Currently on a gap year from CUHK-Shenzhen for full-time market microstructure research in Shanghai.</p>
+          <p class="edu-line">CUHK-Shenzhen, Financial Engineering ’28; UC Berkeley, Fall 2025</p>
+          <ul class="links" aria-label="Primary links">
+            <li><a href="https://github.com/MengerWen">GitHub</a></li>
+            <li><a href="https://x.com/MengerWen">X</a></li>
+            <li><a href="https://www.linkedin.com/in/wen-jie">LinkedIn</a></li>
+            <li><a href="mailto:mengerwenjie@gmail.com">Email</a></li>
+            <li><button class="theme-toggle" type="button" hidden>Dark mode</button></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main id="content">
+
+      <!-- ============================================================= -->
+      <section id="work" aria-labelledby="work-heading">
+        <div class="home-row home-row--section">
+          <div class="home-row__main">
+            <h2 class="h-section" id="work-heading">Selected work</h2>
+          </div>
+        </div>
+
+        <!-- 1. Active Flagship (end: Present; started 2026-06) -->
+        <article class="home-row home-row--align-top" data-repo="public">
+          <p class="hang"><span>2026-06–Present</span><span class="hang__flag">Flagship</span><span class="hang__sub">Research system</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">China A-Share Level-2 Algorithmic-Order Research</h3>
+            <p>A native C++ Apache Doris streaming gateway and exchange-rule-verified SZSE/SSE tick order-book replay engine built during my quantitative research internship at GROW Investment Group. Covers <span class="num">601</span> trading days (~<span class="num">1.72M</span> SZSE stock-days), <span class="num">328–344</span> cross-sectional behavioral factors computed strictly from <span class="num">09:30–09:35</span> observable ticks, two-pass frozen calibration, <span class="num">15</span>-fold causal LightGBM evaluation, and <span class="num">5,596</span> passing regression tests.</p>
+            <div class="exhibit-invite">
+              <a class="exhibit-invite__cta" href="l2-window/">Open interactive case study</a>
+              <span class="exhibit-invite__spec">09:30:00–09:35:00 synthetic order-book replay</span>
+            </div>
+            <ul class="entry-links">
+              <li class="repo-public"><a href="https://github.com/MengerWen/sirui-quant-research">Public repository</a></li>
+              <li class="repo-private quiet">Private repository; public overview in case study</li>
+              <li class="quiet">Raw Level-2 tick data belongs to the firm and never appears here.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 2. Active AI Tooling (end: Present; started 2026-10) -->
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2026-10–Present</span><span class="hang__sub">Active · AI tooling</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">Local-First AI Workflows</h3>
+            <p>Personal knowledge and AI-agent tooling built for daily work: Cloudflare Workers, D1, and R2 for low-latency sync and structured storage, Model Context Protocol (MCP) servers for tool access, local Whisper transcription for voice capture, and Playwright suites for end-to-end&nbsp;verification.</p>
+            <ul class="entry-links">
+              <li class="quiet">Private builds; described at the architecture level only.</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 3. Live Production PWA (end: 2026-10) -->
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2026-06–2026-10</span><span class="hang__sub">Live PWA</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">Online Budget Ledger</h3>
+            <p class="live-url">
+              <a href="https://online-budget-ledger.vercel.app">online-budget-ledger.vercel.app</a>
+            </p>
+            <p>Online-first personal finance and parallel multi-tier budget tracker built with React 18, TypeScript, Vite, Recharts, and Supabase. Enforces per-user Postgres Row Level Security (<code>auth.uid() = user_id</code>), lunar and Gregorian monthly analytics, meal-level logging, JSON export/merge import, and a Vitest&nbsp;suite.</p>
+            <ul class="entry-links">
+              <li><a href="https://github.com/MengerWen/online-budget-ledger">Repository</a></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 4. Developer CLI (2026-07) -->
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2026-07</span><span class="hang__sub">Developer CLI</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">nb2md</h3>
+            <p>Lossless Jupyter Notebook (<code>.ipynb</code>) to Markdown converter for documentation and LLM context pipelines. Preserves code cells, text outputs, tracebacks, images, HTML tables, JSON, LaTeX, raw cells, and&nbsp;attachments.</p>
+            <pre class="cli-snippet" aria-label="Example nb2md command">$ <strong>ipynb2md</strong> research_eval.ipynb -o report.md</pre>
+            <ul class="entry-links">
+              <li><a href="https://github.com/MengerWen/nb2md">Repository</a></li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 5. Hybrid Research & DeFi Prototype (2026-03–2026-04) -->
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2026-03–2026-04</span><span class="hang__sub">Research &amp; DeFi</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">Delta-Neutral Statistical Arbitrage on Perpetual Funding Rates</h3>
+            <dl class="split">
+              <dt>Off-chain</dt>
+              <dd>Historical perpetual and spot ingestion, post-cost label construction, rule-based, ML, and sequence-model benchmarks, plus cost- and funding-aware delta-neutral&nbsp;backtesting.</dd>
+              <dt>On-chain</dt>
+              <dd>Solidity vault handling deposits, share accounting, and simulated profit distribution, paired with a lightweight demo&nbsp;interface.</dd>
+            </dl>
+            <ul class="entry-links">
+              <li><a href="https://github.com/MengerWen/Deep-Learning-Based-Delta-Neutral-Statistical-Arbitrage-on-Perpetual-Funding-Rates">Repository</a></li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============================================================= -->
+      <section id="research" aria-labelledby="research-heading">
+        <div class="home-row home-row--section">
+          <div class="home-row__main">
+            <h2 class="h-section" id="research-heading">Research</h2>
+          </div>
+        </div>
+
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2026-01–2026-05</span><span class="hang__sub">CUHK-Shenzhen</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">Graph-Enhanced Conditional Latent Factor Pricing</h3>
+            <p>Independent research supervised by Prof. Chuan Shi on a look-ahead-bias-controlled China A-share monthly panel (<span class="num">90,351</span> stock-months, <span class="num">218</span> features, <span class="num">1,678</span> CSI 500 stocks across <span class="num">211</span> months). Tested dynamic similarity-hybrid stock graphs against MLP, IPCA-style, and Conditional Autoencoder baselines: the GCN latent-factor model improved cross-sectional rank IC over the characteristic-only autoencoder (<span class="num">0.0374</span> vs. <span class="num">−0.0008</span>), beat static industry-only and frozen test-graph ablations, and led all baselines in long-only value-weighted Sharpe (<span class="num">1.18</span> at <span class="num">10</span> bps), while IPCA remained stronger on raw out-of-sample R² and long-short&nbsp;Sharpe.</p>
+            <ul class="entry-links">
+              <li><a href="https://github.com/MengerWen/MFE5340-AI-in-Financial-Engineering/tree/main/Final%20Project">Code &amp; final report</a></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="home-row home-row--align-top">
+          <p class="hang"><span>2025-08–2025-12</span><span class="hang__sub">UC Berkeley</span><span class="hang__sub">Lead implementer</span></p>
+          <div class="home-row__main">
+            <h3 class="h-entry">The Impact of Polysemanticity on the Locality of Neuron-level vs. Layer-level Model Editing</h3>
+            <p>CS 182 research project with Hongyi Chen, Yubo Fan, and Tianhao Qian (published as Jie Wen; supervised by Prof. Anant Sahai &amp; Prof. Gireeja Ranade). Built a <span class="num">100</span>-pair factual editing benchmark on EleutherAI Pythia models and implemented neuron-level FiNE and mixed-precision rank-one ROME editors on <code>Pythia-6.9B</code>. Showed that neuron-level editing is not automatically more local than layer-level updates: high neuron Jaccard overlap drives severe collateral drops in both editors (<span class="num">88.5%</span> under FiNE; <span class="num">65.8%</span> vs. <span class="num">21.0%</span> in low-overlap controls under ROME, <span class="num">p = 3.3 × 10⁻⁵</span>), FiNE stays sharply non-local even in low-overlap pairs (<span class="num">77.2%</span> drop), and overlap rankings hold across Pythia <span class="num">70M–1B</span> (<span class="num">r ≥ 0.75</span>).</p>
+            <ul class="entry-links">
+              <li><a href="papers/cs182-polysemanticity-model-editing.pdf" target="_blank" rel="noopener noreferrer">Paper (PDF)</a></li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============================================================= -->
+      <section id="experience" aria-labelledby="experience-heading">
+        <div class="home-row home-row--section">
+          <div class="home-row__main">
+            <h2 class="h-section" id="experience-heading">Experience</h2>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <p class="hang">2026-06–Present</p>
+          <div class="home-row__main">
+            <p class="bg-head"><span class="bg-title">GROW Investment Group</span> <span class="bg-role">— Quantitative Research Intern, Shanghai</span></p>
+            <p class="bg-detail">Market microstructure research and C++/Python tick-replay infrastructure for the China A-share Level-2 pipeline&nbsp;above.</p>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <p class="hang">2025-06–2025-08</p>
+          <div class="home-row__main">
+            <p class="bg-head"><span class="bg-title">4L Capital</span> <span class="bg-role">— Quantitative Research Intern (CTA), Shanghai</span></p>
+            <p class="bg-detail">Ethereum time-series factor research, live-replicated single-position backtesting framework, and ML/sequence signal&nbsp;integration.</p>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <p class="hang">2024-07–2024-08</p>
+          <div class="home-row__main">
+            <p class="bg-head"><span class="bg-title">Enjoy Investment</span> <span class="bg-role">— Research &amp; Investment Intern, Ningbo</span></p>
+            <p class="bg-detail">Intraday LOF/ETF NAV estimation and Python discount-arbitrage workflow, alongside cross-asset and equity&nbsp;research.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <section id="education" aria-labelledby="education-heading">
+        <div class="home-row home-row--section">
+          <div class="home-row__main">
+            <h2 class="h-section" id="education-heading">Education</h2>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <p class="hang">2023-09–2028-06</p>
+          <div class="home-row__main">
+            <p class="bg-head"><span class="bg-title">The Chinese University of Hong Kong, Shenzhen</span> <span class="bg-role">— B.Sc. Financial Engineering (Quant Finance)</span></p>
+            <p class="bg-detail">Bowen Scholarship (top <span class="num">0.05%</span> in Zhejiang Province); Dean’s List (<span class="num">2023–24</span>, <span class="num">2024–25</span>).</p>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <p class="hang">2025-08–2025-12</p>
+          <div class="home-row__main">
+            <p class="bg-head"><span class="bg-title">University of California, Berkeley</span> <span class="bg-role">— Visiting Student (BGA)</span></p>
+            <p class="bg-detail">Selected coursework: CS 182 (Deep Neural Networks), CS 194 (Decentralized Finance), IEOR 221 (Financial Engineering), MATH 128A (Numerical&nbsp;Analysis).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================= -->
+      <section id="beyond" aria-labelledby="beyond-heading">
+        <div class="home-row home-row--section">
+          <div class="home-row__main">
+            <h2 class="h-section" id="beyond-heading">Beyond work</h2>
+          </div>
+        </div>
+
+        <div class="home-row home-row--entry home-row--align-top">
+          <div class="home-row__main">
+            <p>Outside research and engineering, I write (<a href="https://mp.weixin.qq.com/s/8PGXw401o2c-0Tt6j1uX_w">2022 Zhu Ziqing Literary Award</a>), play violin, practice calligraphy, and care about film and photography. I keep a visual journal on&nbsp;<a href="https://www.instagram.com/mengerwen/">Instagram</a>.</p>
+            <p class="quiet">Languages: Mandarin, Cantonese, and&nbsp;English.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =============================================================== -->
+    <footer>
+      <div class="home-row home-row--footer home-row--align-top">
+        <p class="hang">Colophon</p>
+        <div class="home-row__main colophon-box">
+          <ul class="links" aria-label="Footer links">
+            <li><a href="https://github.com/MengerWen">GitHub</a></li>
+            <li><a href="https://x.com/MengerWen">X</a></li>
+            <li><a href="https://www.linkedin.com/in/wen-jie">LinkedIn</a></li>
+            <li><a href="https://www.instagram.com/mengerwen/">Instagram</a></li>
+            <li><a href="mailto:mengerwenjie@gmail.com">Email</a></li>
+            <li><a href="l2-window/">L2 case study</a></li>
+          </ul>
+          <p class="colophon-text">Hand-written static HTML and CSS. Self-hosted STIX Two Text, IBM Plex Sans, and IBM Plex Mono—zero analytics, zero cookies, zero third-party requests. © 2026 Menger&nbsp;Wen.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var root = document.documentElement;
+      var sysDark = window.matchMedia('(prefers-color-scheme: dark)');
+      var toggle = document.querySelector('.theme-toggle');
+      if (!toggle) return;
+
+      function currentTheme() {
+        return root.getAttribute('data-theme') || (sysDark.matches ? 'dark' : 'light');
+      }
+      function sync() {
+        toggle.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode';
+      }
+      toggle.hidden = false;
+      sync();
+      toggle.addEventListener('click', function () {
+        var next = currentTheme() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('mw-theme', next); } catch (e) {}
+        sync();
+      });
+      if (sysDark.addEventListener) sysDark.addEventListener('change', sync);
+      else if (sysDark.addListener) sysDark.addListener(sync);
+    })();
+  </script>
+</body>
+</html>
